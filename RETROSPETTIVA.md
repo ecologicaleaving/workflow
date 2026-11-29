@@ -9,6 +9,22 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-11-28/29 — Loop supervisionato: tensione Huawei dall'inverter (S344) e guardia slug della prova
+
+**In produzione:** nessuna (`/promuovi` in pausa, decisione di Davide).
+**In beta, aspetta:** #3840 (PR #3842, guardia della prova con la regola del manifesto delle `-beta`, AC6 verificato rifacendo la prova di S422); #3670 (PR #3850, tensione di riferimento dall'inverter per Huawei, ripiego sul contatore); #3669 (PR #3736, un solo resoconto della rete più i distacchi a 90 giorni). S344 è in In Test con tutte e sette le parti in beta. La prova la sta facendo un'altra sessione (lock del 29/11 02:05Z).
+**Aperto:** #3711 (S415) aspetta la label `perimetro-verificato` (la mette Davide). AC5 di #3798 e AC7 di #3669 si chiudono dopo la promozione, e #3840 resta aperta fino ad allora. Possibile card nuova: la RPC `fleet_problem_telemetry_stats` di `/things` usa ancora il contatore per Huawei (serve una migration). Worktree agent-a09a00a35fee7dc59 ancora bloccato da git.
+
+**Ha funzionato:** due loop supervisionati in fila (#3670, #3669), ognuno merge su CI verde e CI di beta verde (run 46170715869 e 46180309631). Le due decisioni di prodotto su #3669 (i «45 min» letti come durata, CT a 0 W esatti) sono state chieste con AskUserQuestion prima del merge e scritte sulla issue.
+**Non ha funzionato → regola nuova:**
+- Lo script stabile `loop-supervisionato.js` al primo tentativo ricreava il branch da `origin/beta` anche quando la PR esisteva già: avrebbe buttato i commit di PR #3736. Corretto con `args.branchEsiste` (fetch del branch e merge di beta, mai rebase né force). Il file sta in `~/.claude/workflows/maestro/` e si propaga con il `sync.ps1` di claude-config-maestro.
+- `ciclo:prova` non ha un selettore di card: la `prossima` è sempre la prima della coda. Per provare S344 bisognava prima provare S436. Un lock trovato «occupato» con un pid che non c'è più non vuol dire che sia stantio: lo prende un comando npm che esce subito. Va lasciato stare (skill ciclo-prova, punto 0).
+**Decisioni di Davide:** «Mergia» (PR #3850); «Sì, va bene» (45 minuti come durata); «Sì, 0 W esatti» (CT); «Mergia con CI verde» (PR #3736); «Prova S436, poi S344».
+**Errori miei:** per leggere `env` in `~/.claude/settings.json` ho stampato con `JSON.stringify` tutto l'oggetto, e il valore di `HETZNER_API_TOKEN` è finito nell'output della sessione. Violata la legge 4. Gliel'ho detto subito; ruotarlo spetta a lui. Da qui: solo `Object.keys(env)`.
+**Numeri:** 3 PR mie mergiate in beta (#3842, #3850, #3736), 2 loop (2/2 verdi), 0 incidenti di produzione, 1 secret esposto in chat.
+
+---
+
 ## 2026-11-08 — Promozione completa di beta (v2.92.0) e fix del ripiego ZCS (v2.92.1)
 
 **In produzione:** v2.92.0 (PR #3388, promozione COMPLETA di beta, 294 issue: 33 card approvate, 25 tecniche qa-tech-approved, il resto senza approvazione per decisione di Davide) e v2.92.1 (PR #3396, #3390: ripiego realtime ZCS ordinato, rado, esito in `devices.metadata.zcs_realtime_fallback_last`). 36 card portate in BackLog.
