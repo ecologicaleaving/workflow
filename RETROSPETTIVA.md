@@ -9,6 +9,34 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-11-30 — «Dai del gas»: sei PR in beta col loop supervisionato, tre card provate e in Revisione
+
+**In produzione:** nessuna (`/promuovi` in pausa).
+**In beta, aspetta:**
+- #3867 (PR #3879, stato e immissioni identici);
+- #3870 (PR #3880, commenti dal più recente): S441 in Revisione;
+- #3874 (PR #3881, cavo Rete rosso): S447 in Revisione;
+- #3868 (PR #3883, impianto senza device = Bozza);
+- #3871 (PR #3887, colonna del Gantt): S410 in Revisione, con 6 passi per Davide;
+- #3869 (PR #3889, limite Solis dall'EPM): S421, si sposta dopo la CI di beta.
+Ascanio o Davide provano a mano le card in Revisione: S441, S447, S410, e da prima S429, S437, S438.
+**Aperto:**
+- S421 aspetta la CI di beta sul merge 8886de0e;
+- risposte di Ascanio senza seguito su S396 e S438;
+- decisione #3875;
+- AC8 di #3637.
+
+**Ha funzionato:** sei loop supervisionati, tutti mergiati su CI verde (E2E compresi). S410 (epica con 7 parti) è arrivata in Revisione con 37 punti su 38 verificati sul codice: 7 verdetti Opus distinti, poi tsc, lint e vitest sul commit di merge di ogni PR. S442 era nella sezione sbagliata: l'ha trovata `audit:card-ferme` ed è stata rimessa a posto con lo scrittore dei binari.
+**Non ha funzionato → regola nuova:**
+- Quattro `vitest run` completi lanciati dagli agenti verificatori sono rimasti appesi per ore (circa 1,2 GB). Con la memoria esaurita Claude Code ha ucciso due comandi in background. Da qui: prima di un lavoro pesante si guardano i node vecchi di ore (memoria feedback_parallel_dev_machine_contention, riga del 30/11).
+- La issue #3874 aveva gli AC sotto `**Acceptance Criteria**`, senza `##`, e il ciclo di prova non vedeva nessun punto `[Codice]`. Ho aggiunto il marcatore in commento HTML (memoria feedback_ac_intestazione_per_ciclo_prova).
+- Dopo #3879 la CI di beta è andata in OOM durante la build di Next.js. Era un caso isolato: rilanciata, è venuta verde.
+**Decisioni di Davide:** «Mergia lo stesso» (PR #3855); «Rilancia il build» (beta in OOM); «ho alzato il budget riparti»; «chiudi i processi inutili e rilancia i controlli»; «quando finisci, chiudi la sessione».
+**Errori miei:** nessuno grave. Ho lanciato `deps:schede` e il merge nello stesso comando in primo piano: `deps:schede` dura più di 10 minuti, quindi il comando è finito in background, e intanto beta era avanzata (riallineamento e un'altra CI). Da qui: `deps:schede` va lanciato da solo, in background.
+**Numeri:** 6 PR mie in beta (più #3888 e #3892 di altre sessioni), 6 loop su 6 verdi, 3 card in Revisione, 1 CI di beta rossa per OOM (rilanciata), 2 comandi uccisi per memoria, 0 incidenti di produzione.
+
+---
+
 ## 2026-11-28/29 — Loop supervisionato: tensione Huawei dall'inverter (S344) e guardia slug della prova
 
 **In produzione:** nessuna (`/promuovi` in pausa, decisione di Davide).
