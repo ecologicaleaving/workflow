@@ -18,10 +18,11 @@ qui restano la data e il perché.
 - #3874 (PR #3881, cavo Rete rosso): S447 in Revisione;
 - #3868 (PR #3883, impianto senza device = Bozza);
 - #3871 (PR #3887, colonna del Gantt): S410 in Revisione, con 6 passi per Davide;
-- #3869 (PR #3889, limite Solis dall'EPM): S421, si sposta dopo la CI di beta.
+- #3869 (PR #3889, limite Solis dall'EPM): S421, ora in In Test, con il giro di prova da fare.
 Ascanio o Davide provano a mano le card in Revisione: S441, S447, S410, e da prima S429, S437, S438.
 **Aperto:**
-- S421 aspetta la CI di beta sul merge 8886de0e;
+- S421 in In Test, da provare;
+- #3893 (build in OOM nella CI di beta), senza ready: decide Davide;
 - risposte di Ascanio senza seguito su S396 e S438;
 - decisione #3875;
 - AC8 di #3637.
@@ -30,10 +31,10 @@ Ascanio o Davide provano a mano le card in Revisione: S441, S447, S410, e da pri
 **Non ha funzionato → regola nuova:**
 - Quattro `vitest run` completi lanciati dagli agenti verificatori sono rimasti appesi per ore (circa 1,2 GB). Con la memoria esaurita Claude Code ha ucciso due comandi in background. Da qui: prima di un lavoro pesante si guardano i node vecchi di ore (memoria feedback_parallel_dev_machine_contention, riga del 30/11).
 - La issue #3874 aveva gli AC sotto `**Acceptance Criteria**`, senza `##`, e il ciclo di prova non vedeva nessun punto `[Codice]`. Ho aggiunto il marcatore in commento HTML (memoria feedback_ac_intestazione_per_ciclo_prova).
-- Dopo #3879 la CI di beta è andata in OOM durante la build di Next.js. Era un caso isolato: rilanciata, è venuta verde.
-**Decisioni di Davide:** «Mergia lo stesso» (PR #3855); «Rilancia il build» (beta in OOM); «ho alzato il budget riparti»; «chiudi i processi inutili e rilancia i controlli»; «quando finisci, chiudi la sessione».
+- La build di Next.js nella CI di beta è andata in OOM due volte in un giorno (merge di #3879 e di #3889). Le due volte il rilancio è venuto verde. Non è più un caso isolato: aperta la #3893 (limite di heap esplicito, da misurare prima).
+**Decisioni di Davide:** «Mergia lo stesso» (PR #3855); «Rilancia il build» (beta in OOM); «ho alzato il budget riparti»; «chiudi i processi inutili e rilancia i controlli»; «quando finisci, chiudi la sessione»; «Rilancia e apri issue» (seconda OOM).
 **Errori miei:** nessuno grave. Ho lanciato `deps:schede` e il merge nello stesso comando in primo piano: `deps:schede` dura più di 10 minuti, quindi il comando è finito in background, e intanto beta era avanzata (riallineamento e un'altra CI). Da qui: `deps:schede` va lanciato da solo, in background.
-**Numeri:** 6 PR mie in beta (più #3888 e #3892 di altre sessioni), 6 loop su 6 verdi, 3 card in Revisione, 1 CI di beta rossa per OOM (rilanciata), 2 comandi uccisi per memoria, 0 incidenti di produzione.
+**Numeri:** 6 PR mie in beta (più #3888 e #3892 di altre sessioni), 6 loop su 6 verdi, 3 card in Revisione, 2 CI di beta rosse per OOM (rilanciate, verdi), 2 comandi uccisi per memoria, 0 incidenti di produzione.
 
 ---
 
