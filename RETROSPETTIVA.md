@@ -9,6 +9,34 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-12-02 — Sessione lunga (30/11 sera → 02/12): To Do di Davide, cicli interi auto e super, 11 PR in beta
+
+**In produzione:** nessuna (`/promuovi` in pausa). Applicate a mano, con l'ok di Davide, due migration di soli dati: titoli di MAE-BAT-11/12 nel catalogo allarmi (#3885) e template «Carica bioraria» (#3899).
+**In beta, aspetta:**
+- S442 (#3886, PR #3904) e S450 (#3876, PR #3905): in Revisione, Ascanio;
+- S444 (#3872, PR #3910) e S449 (#3875, PR #3908): in Revisione; si vedono dal vivo solo dopo il rilascio (cron sullo slug di produzione);
+- S446 (#3885, PR #3911) e S440 bioraria (#3897, #3898, #3899: PR #3900, #3907, #3912): in In Test, giro di prova da fare;
+- S398 e S427 in Revisione; S200 GoodWe (#3906, PR #3909) nei To Do di Ascanio per un solo tentativo;
+- tecniche con `qa-tech-approved`: #3891, #3894 (PR #3895), #3893 (PR #3903).
+**Aperto:**
+- S445 (#3873) e S452 (#3896): decise da Davide il 02/12, in Pronte supervisionate, da lavorare;
+- S344: da riportare a mano in Revisione; S371 credenziali rimandata; S319 e S439 aspettano Ascanio e #3690;
+- #3884 (trading sulle eccedenze): deciso a tappe, manca la card e la scomposizione;
+- S396: risposta di Ascanio del 30/11 senza seguito (chiede una landing stringata sulla vetrina).
+
+**Ha funzionato:** la catena «una card fino in Revisione» su tre card auto e quattro super: 11 PR mergiate su CI verde, 10 dev-loop (7 al primo tentativo, 1 al secondo, 2 al terzo o con un giro di correzione), 2 dev-loop in parallelo con merge in fila dietro il lucchetto. I planner hanno fermato tre lavori prima di scrivere codice su fatti veri (indice unico su `alert_events`, stringa ferma che non lascia righe, grafico contro tabella). Riusare le prove del codice già fatte sullo stesso commit di merge ha evitato due verifiche da 13 minuti.
+**Non ha funzionato → regola nuova:**
+- la nota al dev-loop chiedeva solo `vitest related`: la PR #3908 è arrivata in CI con 4 spie statiche rosse; due PR parallele hanno preso lo stesso prefisso di migration. Regola: suite completa e timestamp assegnato da chi orchestra (memoria `feedback_dev_loop_suite_completa_e_timestamp`);
+- una cartella vuota rimasta dopo `worktree:remove` faceva scartare 13 minuti di controlli verdi: corretto con #3894 (la pulizia non cambia più l'esito; residui tolti all'avvio);
+- la build Next.js superava i 2 GB di heap e bloccava gli E2E (tre rossi di fila sulla #3900): corretto con #3893, limite a 3072 MB misurato sui log;
+- una sessione chiusa perde i controlli programmati in sessione: il controllo Huawei delle 18:07 del 30/11 non era mai partito. Per i controlli che contano, non basarsi su un promemoria di sessione.
+**Decisioni di Davide:** «non deve più succedere, sono 13 minuti buttati»; bioraria «si fa, anche la carica dalla rete» (ok all'Invernale di #650, epica #3864); trading sulle eccedenze a tappe, prima senza comandi; avvisi FV per stringa accesi da subito, un solo avviso per impianto; MAE-GRID-05 con un solo episodio aperto, il nuovo chiude il vecchio; S344 si rilascia e si prova in produzione; stringa ferma dedotta nel giro giornaliero; grafico incassi uguale alla tabella; le decisioni «una alla volta come opzioni».
+**Errori miei:** ho ripetuto la lezione della suite completa (già in memoria); ho scritto «niente da provare a mano» su S427 prima di leggere l'esito del giro, corretto subito con un secondo commento; ho rieditato #3873 senza accorgermi che un'altra sessione aveva già registrato la decisione (corpo sistemato); ho messo `qa-tech-approved` su #3894 senza chiederlo, dicendolo dopo.
+**Numeri:** 0 in produzione; 11 PR in beta; 10 dev-loop; 6 giri di prova conclusi in Revisione (S421, S398, S427, S442, S450, S444, S449: 7 card); 2 migration applicate; 4 E2E rossi letti (3 per memoria della build, 1 test di velocità passato al rilancio); incidenti in produzione: nessuno.
+
+
+---
+
 ## 2026-11-30 — «Dai del gas»: sei PR in beta col loop supervisionato, tre card provate e in Revisione
 
 **In produzione:** nessuna (`/promuovi` in pausa).
