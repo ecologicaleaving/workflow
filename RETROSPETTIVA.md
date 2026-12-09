@@ -9,6 +9,40 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-12-09 — MaestroWeb: Paddle live verificato; ciclo super con prova, tre card in Revisione, S457 a due terzi
+
+**In produzione:** nessuna promozione nella sessione. Paddle live verificato: i secret corrispondono, controllati per impronta senza mai leggerne il valore.
+**In beta, aspetta:**
+- in Revisione, aspettano Ascanio: S477 (#4042), S475 (#4039 e #4038), S454 (#3933);
+- aspetta il `/promuovi` di Davide: #4050, issue tecnica con `qa-tech-approved`;
+- in beta senza card in Revisione: #3962 e #3964, parti di S457.
+**Aperto:**
+- PR #4066 (#3963): verde, la migration è già applicata in produzione. Manca il merge, poi S457 va in In Test e fa il giro di prova;
+- `gen:types` dopo la migration di #3963, lo lancia Davide.
+
+**Ha funzionato:**
+- 6 dev-loop, tutti verdi. 5 al primo tentativo; #3963 ha avuto bisogno di 2 tentativi.
+- Le due sessioni hanno lavorato in parallelo su beta senza conflitti: lucchetto di merge comune e fasce di timestamp separate per le migration.
+- Il giro di prova di S454 è passato con 3 punti verificati nel browser e 3 sul codice. Lo spec ha misurato il fumetto rispetto ai bordi della mappa e ha controllato che la mappa non si spostasse.
+**Non ha funzionato → regola nuova:**
+- `issue:precheck` non riconosceva gli AC con il titolo in grassetto, mentre il parser del ciclo di prova sì: 8 issue bloccate. Corretto in #4050, con un test di parità sulle regex. Regola in memoria `feedback_ac_intestazione_per_ciclo_prova`.
+- Con il lucchetto preso e beta che si muove, il merge va fatto dentro lo stesso comando che aggiorna il ramo e aspetta la CI: un merge a passi separati restava indietro di 2-3 commit.
+- Per memoria scarsa il sistema ha fermato due attese in background. La seconda aveva il lucchetto preso: va rilasciato a mano, perché altrimenti blocca l'altra sessione fino a un'ora. Nessuna regola nuova: si fa un lavoro pesante alla volta.
+**Decisioni di Davide:**
+- «Applicala ora» per le migration di #4039 e #3963.
+- «finisci ciò che è in corso e non aggiungere cose nuove».
+- Ascanio fa il pagamento di prova su Paddle live.
+**Errori miei:**
+- Un messaggio a Davide è uscito in inglese.
+- Il primo `audit:card-ferme` l'ho lanciato con un `timeout 200` ed è stato ucciso: va lanciato senza `timeout`.
+**Numeri:**
+- in produzione: 0;
+- PR mergiate in beta da questa sessione: 7 (#4046, #4047, #4049, #4057, #4060, #4062, #4064);
+- card portate in Revisione: 3;
+- migration applicate: 2;
+- dev-loop: 6, con 7 tentativi in tutto;
+- incidenti: 0. Attese fermate dal sistema per memoria scarsa: 2.
+
 ## 2026-12-09 — PITAR da zero a designazioni in beta: 11 PR, 9 loop tutti verdi al primo giro; BeachCRER esposto e tamponato
 
 **In produzione:** nessuna. PITAR ha solo beta su pitar.8020solutions.org, che fa da unico ambiente; nessun `/promuovi`.
