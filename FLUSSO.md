@@ -416,7 +416,7 @@ Ora il suo «Fatto» le porta in «In Lavorazione» (#1964).
 Le card si cercano **nei dati** (`qa_tasks` via REST con service key), non a
 schermo — il DOM del pannello ne mostra solo alcune.
 
-**Ogni sessione di Claudio finisce con la skill `chiusura-sessione`**: fatti dai dati, voce in `RETROSPETTIVA.md`, memoria aggiornata («da dove ripartire» come primo link), cinque righe a Davide.
+**Ogni sessione di Claudio finisce con la skill `chiusura-sessione`**: fatti dai dati, voce in `RETROSPETTIVA.md`, voce del progetto nel repo `diario` (cosa abbiamo fatto, da dove ripartire; dal 09/12/2026), memoria aggiornata («da dove ripartire» come primo link), cinque righe a Davide.
 
 **Ogni sessione di Claudio inizia con:**
 
@@ -434,6 +434,10 @@ git pull origin master
 powershell -ExecutionPolicy Bypass -File scripts\sync.ps1
 
 # 3. Lettura di PROJECT.md del progetto attivo
+
+# 4. Diario del progetto: la prima voce dice da dove ripartire
+git -C ~/Documents/00-Progetti/diario pull --ff-only origin master
+#    poi leggi ~/Documents/00-Progetti/diario/<repo>.md (nome del repo in minuscolo)
 ```
 
 Dettaglio: skill `claudio`.

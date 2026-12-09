@@ -1,5 +1,9 @@
 # Changelog
 
+## chiusura-sessione 2.1.0 e claudio 2.2.0 (2026-12-09)
+
+Diario delle sessioni per progetto, decisione di Davide: repo privato `ecologicaleaving/diario`, un file per progetto (nome del repo in minuscolo). La `chiusura-sessione` scrive una voce per ogni progetto toccato (Fatto, Decisioni, Da dove ripartire, Attenzione), direttamente su `master`, senza issue né PR. L'avvio della sessione (skill `claudio`, FLUSSO.md, CLAUDE.md globale) fa `git pull` del diario e ne legge la prima voce. La retrospettiva resta in `RETROSPETTIVA.md` per il *come* lavoriamo.
+
 ## ciclo-triage 2.5.0 (2026-11-20)
 
 Comandi ammessi dal lavoratore dopo MaestroWeb #3566 (PR #3586): niente `--body-file`/`-F` su `gh issue create|comment|edit` (solo `--body '...'`), `issue:precheck` solo come `-- <N>`, `triage:<nome>` solo nome esatto o con `-- <argomenti>`; evitare la sequenza ` -F` nei testi. Versione minima richiesta dal lavoratore: 2.5.0 (`TRIAGE_SKILL_VERSIONE_MINIMA`): la skill va sul VPS PRIMA o insieme al merge in `beta` di maestroweb#3586.

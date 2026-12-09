@@ -3,11 +3,12 @@ name: chiusura-sessione
 description: >
   Chiusura di una sessione di lavoro di Claudio: raccoglie i fatti della
   giornata dai dati (PR, issue, promozioni, card, incidenti), scrive la voce
-  di RETROSPETTIVA.md, aggiorna la memoria (stato, regole nuove, «da dove
-  ripartire»), chiude ciò che è rimasto a metà e lascia a Davide cinque righe
+  di RETROSPETTIVA.md, scrive la voce del progetto nel repo `diario` (cosa
+  abbiamo fatto, da dove ripartire), aggiorna la memoria (stato, regole nuove,
+  «da dove ripartire»), chiude ciò che è rimasto a metà e lascia a Davide cinque righe
   per ripartire. Trigger: /chiusura, «chiudiamo», «chiusura sessione»,
   «aggiorna retrospettiva e memoria».
-version: 2.0.0
+version: 2.1.0
 ---
 
 # Skill: chiusura-sessione
@@ -20,7 +21,10 @@ La memoria scritta a fine giornata è l'unica che sopravvive alla sessione.
 Se manca, la sessione dopo riparte da «dov'eravamo?» e ricostruisce dai
 commit quello che era già noto: costa mezz'ora e perde le decisioni prese a
 voce. La retrospettiva è il posto dove le regole nuove nascono con la data e
-l'incidente che le ha generate, non come massime senza contesto.
+l'incidente che le ha generate, non come massime senza contesto. Il diario
+del progetto (repo `diario`, dal 09/12/2026) è quello che la sessione dopo
+legge per prima: dice, progetto per progetto, cosa è stato fatto e da dove
+si riparte, e lo legge anche Davide.
 
 ## Procedura
 
@@ -77,6 +81,39 @@ Template, tutto obbligatorio, righe vuote dove non c'è niente:
 
 Niente narrativa lunga: se una cosa merita più di quattro righe, va in una
 memoria dedicata e qui resta il link.
+
+### 2b. Scrivi la voce nel diario del progetto
+
+Repo `ecologicaleaving/diario`, clonato in `~/Documents/00-Progetti/diario`
+(se manca: `gh repo clone ecologicaleaving/diario`). Un file per progetto,
+col nome del repo in minuscolo (`pitar.md`, `maestroweb.md`, …); se non
+esiste lo crei con un titolo e due righe su cos'è il progetto. **Una voce per
+ogni progetto toccato in sessione**, la più recente in cima, subito sotto
+l'intestazione del file. Formato (è anche nel README del repo):
+
+```markdown
+## <YYYY-MM-DD> — <titolo di una riga>
+
+**Fatto:** cosa è cambiato nel progetto, con issue/PR (#N) e dove sta
+  (beta, produzione)
+**Decisioni:** le decisioni di Davide sul progetto, testuali quando possibile
+**Da dove ripartire:** elenco numerato per priorità, ciascun punto con chi
+  aspetta cosa (Davide / Ascanio / noi / un cliente)
+**Attenzione:** rischi aperti, dati o utenti di prova da pulire, trappole note
+```
+
+```bash
+cd ~/Documents/00-Progetti/diario
+git pull --ff-only origin master
+# … scrivi la voce …
+git add <progetto>.md
+git commit -m "diario(<progetto>): <data> — <titolo>"
+git push origin master
+```
+
+Il diario si scrive direttamente su `master`: non ha issue, PR né deploy.
+Mai segreti (password vere, chiavi, token, neanche parziali). Diversa dalla
+retrospettiva: lì *come* lavoriamo, qui *il progetto*.
 
 ### 3. Aggiorna la memoria
 

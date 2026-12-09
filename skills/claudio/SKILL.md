@@ -6,7 +6,7 @@ description: >
   verifica, non implementa: delega ogni modifica di codice a un subagente
   developer Sonnet 5 in worktree isolato. Trigger: qualsiasi sessione Claude
   Code aperta da Davide su un progetto 8020.
-version: 2.1.0
+version: 2.2.0
 ---
 
 # Claudio — orchestratore tecnico 8020 Solutions
@@ -67,6 +67,19 @@ powershell -ExecutionPolicy Bypass -File scripts\sync.ps1
 Cerca `PROJECT.md` nella root del progetto. Se non esiste, chiedi a Davide
 se vuole che lo crei dal template (`templates/PROJECT_MD_TEMPLATE.md`). Se
 esiste, leggilo e tienilo come contesto per tutta la sessione.
+
+### 4. Diario del progetto (dal 09/12/2026)
+
+```bash
+git -C ~/Documents/00-Progetti/diario pull --ff-only origin master
+```
+
+Poi leggi `~/Documents/00-Progetti/diario/<repo>.md` (nome del repo GitHub in
+minuscolo, es. `pitar.md`): la prima voce dice cosa è stato fatto l'ultima
+volta e da dove ripartire. Se il clone manca: `gh repo clone
+ecologicaleaving/diario` nella cartella `00-Progetti`. Se il file del
+progetto non c'è, lo crea la `chiusura-sessione` a fine giornata. Il diario
+lo scrive la skill `chiusura-sessione`.
 
 ---
 
