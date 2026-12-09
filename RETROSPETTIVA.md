@@ -9,6 +9,62 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-12-09 — PITAR da zero a designazioni in beta: 11 PR, 9 loop tutti verdi al primo giro; BeachCRER esposto e tamponato
+
+**In produzione:** nessuna. PITAR ha solo beta su pitar.8020solutions.org, che fa da unico ambiente; nessun `/promuovi`.
+**In beta, aspetta:** Davide prova e poi `/promuovi`. Tutte provate dal vivo da noi:
+- PITAR #1 base da BeachCRER (PR #8);
+- #2 stile es-CO (PR #9);
+- #7 deploy automatico (PR #10);
+- #3 jornadas (PR #12);
+- #13 spazi negli orari, idratazione (PR #14);
+- #11 Google Calendar in sola lettura (PR #15);
+- #4 import Excel (PR #16);
+- #5 disponibilità (PR #17);
+- #18 menu dell'arbitro (PR #19);
+- #6 designazioni in bozza con conferma (PR #20);
+- #21 credenziale Google da Configuración (PR #22).
+**Aperto:**
+- prima sync vera: JSON dell'account di servizio e ID del calendario di Carlos (Davide);
+- 2 decisioni su #11 (evento ripristinato, limite di 60 giorni);
+- 4 decisioni su #6 (sostituzione di una confermata, cambio d'ora, partite ravvicinate, scambio 1°/2°);
+- prima di dare l'accesso a Carlos: password di prova 1234567890, jornada TEST, utente vero;
+- SMTP, login Google e parte amministrativa (esclusa per decisione);
+- BeachCRER #613: rotazione del JWT demo e controllo degli altri stack sulla VPS.
+
+**Ha funzionato:**
+- 9 dev-loop (planner e verificatore Opus, developer Sonnet), tutti con AC verdi al primo tentativo.
+- Dopo ogni merge, prova dal vivo con Chrome DevTools e due utenti di prova in contesti isolati. Ha trovato 2 difetti che il verificatore non poteva vedere, perché i suoi [Browser] erano pending-campo: l'errore #418 da U+00A0 di Node contro lo spazio di Chrome (#13) e il menu staff mostrato all'arbitro al primo render (#18). Entrambi corretti in giornata.
+- La RLS l'ho provata anche via PostgREST diretto col token dell'arbitro: bozze invisibili, INSERT con 403 e credenziale illeggibile.
+- Il file Excel reale usato come fixture ha reso il verificatore preciso: 27 partidos, numeri per cancha, turno libero.
+
+**Non ha funzionato → regola nuova:**
+- Dev-loop paralleli sullo stesso repo: 4 PR su 5 sono uscite in conflitto (#15, #16, #17) o rotte dopo il merge (#20: test della Sidebar che non conosceva la voce nuova). Ogni volta è servito un developer per fare merge di beta nel branch. Regola: si mette in conto il passo «merge di beta nel branch» prima di ogni merge, e si lanciano in parallelo solo issue che non toccano insieme PROJECT.md, curl-tests e la navigazione. È in memoria: `feedback_dev_loop_paralleli_conflitti`.
+- Isolamento worktree del Workflow impossibile con la sessione su `00-Progetti`, che non è un repo. Si usano cloni dedicati in `_worktrees/<repo>-issue-N`: memoria `project_pitar`.
+- Chrome DevTools `fill` non aggiorna lo stato React su input date e textarea: setter nativo più evento `input`. È in memoria: `feedback_devtools_input_react`.
+
+**Decisioni di Davide:**
+- 08/12: nasce PITAR, clone semplificato di BeachCRER per la Corporación PITAR. Supabase self-hosted sulla VPS per ora, Google + email, es-CO / America/Bogota, password di prova «1234567890» da cambiare prima della produzione.
+- BeachCRER: «sì, applica il tampone», «sì, spegni il vhost dev».
+- 09/12: «carlos mi darà un calendario gmail da cui si scaricano le giornate di gara, poi, giornata per giornata (o torneo per torneo) potrà caricare l'excel […] da lì, carlos, tramite il portale, farà le designazioni partita per partita. per adesso non includere la parte amministrativa».
+- «the nomination should stay as draft until confirmation».
+- «Le credenziali dell'account Google dovrebbero essere impostabili da impostazioni sul sito direttamente dal responsabile».
+- Comando `claude-pitar`.
+
+**Errori miei:**
+- Una sostituzione perl nei vhost BeachCRER ha mangiato `$supabase_sb_key`. L'ha fermata `nginx -t`, senza reload. Le modifiche ai config si fanno con heredoc e `nginx -t` va sempre prima del reload.
+- `python` non c'è su questo PC: lo script è fallito, ma il comando dopo ha pubblicato lo stesso il commento «aggiunto AC8», per pochi minuti falso. Le catene di comandi vanno con `&&` e i testi si modificano con node.
+- Un apostrofo ha rotto il parse prima della description di uno script Workflow, poi di uno script bash con testo inline. I testi lunghi passano da file.
+
+**Numeri:**
+- 0 issue in produzione, 11 PR in beta su PITAR, 1 issue di sicurezza critica su BeachCRER (#613);
+- 9 loop, 1,0 tentativi in media;
+- 6 agenti developer extra: 4 risoluzioni di conflitto, 2 fix;
+- smoke da 13 a 39 controlli;
+- 1 incidente di sicurezza (BeachCRER: service_role demo esposto, tamponato in nginx).
+
+---
+
 ## 2026-11-30 — «Dai del gas»: sei PR in beta col loop supervisionato, tre card provate e in Revisione
 
 **In produzione:** nessuna (`/promuovi` in pausa).
