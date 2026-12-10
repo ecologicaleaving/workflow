@@ -9,6 +9,36 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-12-10 — PITAR: domande a Juan Carlos, sette issue in beta e provate dal vivo
+
+**In produzione:** nessuna promozione.
+**In beta, aspetta:** #23–#29 (PR #30–#36), più #3 #4 #5 #6 #11 #21 dei giorni prima. Tutte in Test, provate dal vivo, aspettano `/promuovi` di Davide.
+**Aperto:**
+- #26: l'invio degli inviti aspetta l'SMTP Gmail di corpopitar@gmail.com (Davide).
+- #24: decisione di Davide sulle jornadas cancellate prima della migration.
+- Sync vera: calendario dedicato e altri Excel, da PITAR.
+
+**Ha funzionato:**
+- Le domande al cliente una alla volta con AskUserQuestion, con opzioni e risposta libera: 16 risposte di Juan Carlos in pochi minuti, ciascuna diventata un AC.
+- Tutti e 7 i dev-loop hanno avuto gli AC verdi al primo giro; ogni deploy è stato verde, ultimo smoke 48/48.
+- La prova dal vivo fatta da Claudio con DevTools su due contesti isolati (coordinador e arbitro) copre i due lati del flusso.
+
+**Non ha funzionato → regola nuova:**
+- Ho chiesto al cliente del «limite di 60 giorni», ma era la durata massima di un evento, non la finestra di sync. Regola: verificare nel codice ogni numero prima di farne una domanda al cliente (memoria PITAR `feedback_verifica_codice_prima_di_chiedere`).
+- Una libreria di test che richiede Node 22 (unpdf) ha rotto la CI su Node 20. Regola: le dipendenze solo-test devono reggere la versione di Node della CI (memoria `project_pitar`).
+- I dev-loop paralleli sulla stessa griglia hanno dato conflitti in #27 e #28, risolti col merge di beta nel branch: la regola c'era già (`feedback_dev_loop_paralleli_conflitti`) e ha retto.
+
+**Decisioni di Davide:**
+- «quando l'arbitro entra, se ci sono nuove giornate di gara, deve vedere nella dashboard e deve poter dare la disponibilità frictionless»
+- «fai le domande una alla volta, dai opzioni e la possibilita di scrivere»
+
+**Errori miei:**
+- La domanda sbagliata sui 60 giorni (vedi sopra).
+- Nella prima esecuzione SQL ho usato una colonna inesistente (`jornadas.fecha`). La transazione è abortita senza scrivere nulla.
+- Tre migration hanno il nome a 13 cifre invece di 14: è innocuo per l'ordine, lo script è corretto per le prossime.
+
+**Numeri:** 0 in prod, 7 nuove in beta, 7 loop, 1 tentativo medio, 0 incidenti in produzione.
+
 ## 2026-12-09/10 — MaestroWeb: To Do di Davide svuotati, Huawei monofase indagata, S440 e S459 in Revisione
 
 **In produzione:** nessuna promozione.
