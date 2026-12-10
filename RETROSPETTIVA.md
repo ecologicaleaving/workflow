@@ -9,6 +9,43 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-12-09/10 — MaestroWeb: To Do di Davide svuotati, Huawei monofase indagata, S440 e S459 in Revisione
+
+**In produzione:** nessuna promozione.
+**In beta, aspetta:**
+- S459 (temperature e grafico «Impianto»: #3951, #4000, #4001, PR #3965, #4061, #4069) è in Revisione e aspetta Ascanio; il punto [Campo] lo controllo io dopo /promuovi;
+- S440 (pagina Algoritmi, #4010, PR #4058) è già approvata da Ascanio;
+- tecniche senza card in beta: #2847 (PR #4067, perimetro del ciclo) e #4051 (PR #4052, nginx di beta).
+**Aperto:**
+- #4068 (Huawei monofase: ab_u al posto di a_u dimezzata, più uno script ops che raddoppia lo storico), `ready`, da lanciare supervisionata;
+- #4063 (falsi allarmi di audit:secrets), da lanciare supervisionata;
+- S417, S467 e S476 in Pronte supervisionate (#3995, #4003, #4041);
+- S458 è nei To Do di Ascanio (13 impianti ZCS, con la bozza di mail per Zucchetti);
+- #4056 aspetta le letture #4053-#4055.
+
+**Ha funzionato:**
+- La rassegna miei-todo ha chiuso tutte e 5 le card di Davide più 4 issue senza card, una alla volta, con le opzioni verificate.
+- L'indagine su #4065 si è chiusa sui dati prima del fix: a_u vale la metà su tutti i 13 Huawei monofase, ab_u è la tensione vera. Il riscontro è a pagina 97 del manuale Northbound.
+- 2 dev-loop supervisionati, verdi al primo giro: #2847 (3 agenti) e #4001 (5 agenti, piano riscritto dopo un blocco).
+- Su S459 la prova del codice ha dato 16 AC su 16 ok in tutte e tre le PR della card.
+**Non ha funzionato → regola nuova:**
+- Per memoria scarsa il sistema ha fermato due volte `prova:codice --verifica`. Rilanciato da solo, senza altri processi pesanti, è passato. Nessuna regola nuova: quella di un lavoro pesante alla volta esiste già.
+- Il God di prova non ha azienda: una pagina /company/* non si prova nel browser (S440 P1). Lo spec la salta con il motivo e il punto resta a mano.
+- `audit:card-ferme` a fine sessione ha dato errore sulla GraphQL dei branch (oltre 400 ref feature/) e ha classificato «ambigue» tutte le card in Lavorazione. Da guardare.
+**Decisioni di Davide:**
+- «Per queste cose bisogna fare come dice Ascanio»: sulle scelte di dominio si segue Ascanio, anche contro una decisione precedente. Scritta in memoria.
+- #4001: «Lettura nuova, piano a 11».
+- Storico Huawei: «Si raddoppia, script ops».
+- #2847: confermati 89 file esclusi dal perimetro, non 43.
+- #2366 chiusa con il seguito in #4063; #3954 parcheggiata fino al 27/01/2027.
+**Errori miei:** nessuno con effetti. Il titolo di #4065 portava «(sub-issue di …)» senza aggancio: l'ho rinominato prima di chiuderlo.
+**Numeri:**
+- PR in beta della sessione: #4045, #4048, #4052, #4058, #4061, #4067, #4069.
+- Card in Revisione nella sessione: 8 (S470, S471, S472, S380, S448, S473, S440, S459).
+- Incidenti: 0.
+
+---
+
 ## 2026-12-09 — MaestroWeb: Paddle live verificato; ciclo super con prova, tre card in Revisione, S457 a due terzi
 
 **In produzione:** nessuna promozione nella sessione. Paddle live verificato: i secret corrispondono, controllati per impronta senza mai leggerne il valore.
