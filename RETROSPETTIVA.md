@@ -9,6 +9,23 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-12-10 (sera) — MaestroWeb: loop supervisionato intero, 12 PR in beta, code vuote
+
+**In produzione:** niente (nessun /promuovi).
+**In beta, aspetta:** S454, S457, S459, S467, S476, S479 in Revisione (Ascanio); S417, S396, S439 nei To Do di Ascanio; S460 nei To Do di Davide (#4056).
+**Aperto:** #4056 (decisioni di Davide), #4089 (dati estivi del Trading Estivo), script ops dello storico Huawei #4068 (lo lancia Davide), seconda corsia degli E2E (decisione di Davide).
+
+**Ha funzionato:** dodici dev-loop tutti arrivati al verde; #4055 al secondo tentativo, #4068 al terzo, i primi quattro della giornata non misurati; i sei lanciati dopo il cambio di modelli (piano Fable 5.2, developer Sonnet 5.5, verifica Opus 5.5) tutti al primo. Quattro dev-loop insieme con 6,5-7 GB liberi su 15,8, nessun processo fermato. Quattro giri di ciclo-prova fino alla Revisione, con verificatori Opus distinti in parallelo (uno per PR) e i controlli sul merge in fila.
+**Non ha funzionato → regola nuova:**
+- La fila di merge riallineava ogni PR a beta anche senza file in comune: ogni PR ha rifatto gli E2E 2-3 volte e un lucchetto è scaduto. Regola: `update-branch` solo se `pr:sovrapposizione` dice che beta tocca gli stessi file; CI attesa senza lucchetto, lucchetto solo per il merge (memoria `feedback_pr_sovrapposizione_seguire_esito_e_lucchetto`).
+- Lo script del dev-loop non funziona su un repo diverso da MaestroWeb (worktree del repo di sessione): per maestro-sito developer e verificatore si lanciano a mano (memoria `reference_dev_loop_su_altri_repo`).
+- La prova dal vivo ha trovato un elenco vuoto per mancanza di dati (Trading Estivo, #4089) che nessun AC [Codice] poteva vedere: i test con dati finti passano anche quando la tabella vera non ha le righe.
+**Decisioni di Davide:** «usiamo fable5.2 per scrivere le issue, sonnet per implementare e opus 5.5 per verificare» (Fable anche per il piano del dev-loop); «ascanio decide sul prodotto»; #4079 (Peak shaving ZCS) in beta così com'è; quattro processi in parallelo.
+**Errori miei:** la fila di merge che riallineava sempre; `tail -1` sull'esito di `pr:sovrapposizione` ha preso una riga dell'elenco dei file e ha dato «niente merge» a una PR pronta; la prova dei bordi della mappa (S454) scritta male al primo colpo e peggiorata al terzo, tre punti lasciati a mano.
+**Numeri:** 12 PR in beta su MaestroWeb e 1 su maestro-sito; 12 dev-loop (tentativi: 6 al primo, 1 al secondo, 1 al terzo, 4 non misurati); 4 card in Revisione dal ciclo di prova; 0 incidenti; E2E circa 26 minuti a giro, uno alla volta.
+
+---
+
 ## 2026-12-10 — PITAR: domande a Juan Carlos, sette issue in beta e provate dal vivo
 
 **In produzione:** nessuna promozione.
