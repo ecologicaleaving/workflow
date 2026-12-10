@@ -10,8 +10,10 @@ sono in disaccordo, vince questo file.
 |---|---|
 | **Davide** | Decide, testa, approva (`/approva`) |
 | **Ascanio** | Co-fondatore. Prova sul campo, approva dal suo pannello (`/qa`) |
-| **Claudio** | Orchestratore — gira su **Opus 5** (alias `model: 'opus'`). Pianifica, verifica, coordina. Non implementa. |
-| **developer** | Subagente **Opus 5** (alias `model: 'opus'`, dal 24/09/2026; prima Sonnet 5), in worktree isolato, **distinto** dal planner e dal verificatore. Implementa. |
+| **Claudio** | Orchestratore — gira su **Fable 5.2**. Scrive le issue, coordina. Non implementa. |
+| **planner** | Subagente **Fable 5.2** (alias `model: 'fable'`, dal 10/12/2026, decisione di Davide): fa il piano del dev-loop. |
+| **developer** | Subagente **Sonnet 5.5** (alias `model: 'sonnet'`, dal 03/10/2026), in worktree isolato, **distinto** dal planner e dal verificatore. Implementa. |
+| **verificatore** | Subagente **Opus 5.5** (alias `model: 'opus'`, dal 10/12/2026): giudica ogni AC sul diff della PR. |
 | **Gaia** | Business e governance — vive nel repo `ecologicaleaving`. Citata qui solo per completezza dei ruoli. |
 
 ## Branch e merge
