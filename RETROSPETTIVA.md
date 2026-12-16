@@ -9,6 +9,23 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-12-16 — MaestroWeb: coda supervisionata svuotata (13-16/12) e disegno di Algoritmi V2
+
+**In produzione:** niente (nessun /promuovi).
+**In beta, aspetta:** le card portate in Revisione dal ciclo di prova fra il 13 e il 16/12 (24 giri chiusi in Revisione nel registro di questo PC; ultime S493, S494, S496); S491 e S439 nei To Do di Ascanio; S510 (Algoritmi V2) nei To Do di Davide.
+**Aperto:** epica #4216 Algoritmi V2 con sette parti (#4217-#4223), nessun codice scritto, da lavorare in una sessione a parte; #4138 aspetta i numeri di Ascanio; S200 ferma su #3454; prova dal vivo del segno del prelievo nella passiva ZCS (#3690) da fare con Davide.
+
+**Ha funzionato:** 38 issue mergiate in beta dal loop supervisionato fra il 13 e il 15/12 (registro del ciclo), due ferme (#4138, #4158), otto migration applicate una alla volta con l'ok di Davide. Disegno di V2: 22 decisioni prese con una domanda alla volta e opzioni, due ricognizioni in sola lettura in parallelo (motori di oggi; marche e previsioni), epica scritta dal planner con una critica indipendente delle bozze prima di creare le issue (18 rilievi recepiti).
+**Non ha funzionato → regola nuova:**
+- Processi vitest rimasti appesi dai dev-loop hanno lasciato 1,9 GB liberi su 15,8: `prova:codice --verifica` ha dato vitest rosso per cinque tempi scaduti e il sistema ha ucciso due comandi in background. Regola: un rosso fatto solo di tempi scaduti a memoria bassa non è un ko, non si compone l'esito e si rifà a PC scarico (memoria `feedback_prova_codice_memoria_bassa`).
+- La pagina God «Allarmi» non si prova nel browser: la guardia ferma la RPC `alarm_catalog_overview`. 15 punti su 41 di S493 sono rimasti a mano; lo spec non va riscritto né rieseguito.
+- `triage:sposta` non sposta da «Pronte supervisionate» ai To Do: si passa da `card:in-lavorazione` e poi `--stage todo --assigned-to` (memoria `reference_card_per_numero_commenti_e_spostamenti`).
+**Decisioni di Davide:** le 22 di Algoritmi V2 (commenti sulla card S510 ed epica #4216), fra cui «dobbiamo usare tutto ciò che abbiamo fatto e imparato per scriverne una versione nuova, ottimizzata e potente»; nessuna correzione ai difetti trovati nel motore di oggi, tutto in V2; «gli algoritmi la gestiamo in una sessione a parte».
+**Errori miei:** ho proposto di spostare S510 in «Pronte supervisionate» prima di sapere che Davide la voleva in una sessione dedicata, e l'ho dovuta riportare nei To Do con un passaggio da «In Lavorazione» che lascia un commento di presa in carico non vero; in un controllo ho stampato nel mio output un vecchio token ZCS scritto in chiaro in `docs/ZCS-DOCS-INDEX.md` (il documento lo dichiara non più valido): si oscura qualunque valore, anche corto.
+**Numeri:** 38 issue in beta, 0 in produzione; tentativi dei dev-loop non misurati in questa voce; 24 giri di prova chiusi in Revisione; 8 issue nuove per V2; 0 incidenti in produzione.
+
+---
+
 ## 2026-12-10 (sera) — MaestroWeb: loop supervisionato intero, 12 PR in beta, code vuote
 
 **In produzione:** niente (nessun /promuovi).
