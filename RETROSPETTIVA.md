@@ -9,6 +9,21 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-12-16 (pomeriggio) — MaestroWeb: pagina Impostazioni impianto disegnata, epica #4233 pronta
+
+**In produzione:** niente da questa sessione (la promozione la fa Davide da un'altra sessione).
+**In beta, aspetta:** niente da questa sessione.
+**Aperto:** epica #4233 (card S511) con cinque parti #4234-#4238, nessun codice: si parte con una sessione nuova, al via di Davide dopo il suo `/promuovi`. Da raccordare con Davide: #4213, #4178, #3986, #1643.
+
+**Ha funzionato:** prototipo cliccabile corretto a piccoli passi con Davide, una proposta alla volta, poi un file unico da aprire in Chrome: Ascanio l'ha provato e ha risposto in giornata con due osservazioni. Critica indipendente (Opus) delle bozze contro il codice di beta prima di creare le issue: 2 rilievi bloccanti e 8 da correggere, quasi tutti recepiti; il più grave avrebbe impedito di cancellare un inverter con stringhe. 88 AC in tutto, precheck verde su tutte e cinque.
+**Non ha funzionato → regola nuova:**
+- `subissue:collega` a vuoto scorre tutte le issue aperte e ha superato i due minuti; con `--apply` agganciarebbe anche figlie di altre epiche. Per una sola epica appena creata si aggancia direttamente con l'API `sub_issues` (memoria `reference_card_per_numero_commenti_e_spostamenti`).
+**Decisioni di Davide:** la pagina la compila solo l'azienda, argomenti in alto, campi aperti e un solo Salva, 13 dati obbligatori; «non complicare più del necessario»; la pagina Impianto in una sessione a parte («sono gli stessi dati, ma l'interfaccia deve essere completamente diversa»); sviluppo in una sessione nuova.
+**Errori miei:** nelle prime bozze avevo scritto che un Salva unico aprirebbe una conferma per ogni scrittura: succede solo in ambiente test, in produzione non c'è nessuna conferma. L'ha trovato la critica, non io.
+**Numeri:** 6 issue create, 0 PR, 0 loop, 0 incidenti.
+
+---
+
 ## 2026-12-16 — MaestroWeb: coda supervisionata svuotata (13-16/12) e disegno di Algoritmi V2
 
 **In produzione:** niente (nessun /promuovi).
