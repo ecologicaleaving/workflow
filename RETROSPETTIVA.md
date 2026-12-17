@@ -9,6 +9,18 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-12-17 — MaestroWeb: GoodWe si collega (causa: User-Agent di Deno); Impostazioni e Dettagli impianto quasi chiuse
+
+**In produzione:** niente.
+**In beta, aspetta:** #4256 e #4286 (GoodWe login: card S200, resta in Lavorazione per la parte #3454 bloccata). S511 Impostazioni impianto: tutte le parti in beta (#4249, #4251, #4254, #4264, #4265, #4280), da provare contro il prototipo e portare in In Test. S507 Dettagli impianto: A, B, C, D, F, G in beta (#4252, #4250, #4253, #4271, #4266, #4279); E (#4247) in PR #4281 nell'altra sessione.
+**Aperto:** telemetria GoodWe: il cron `goodwe-telemetry-poll` si accende solo dopo il /promuovi (`supabase/ops/goodwe-telemetry-schedule.sql`, Davide).
+
+**Ha funzionato:** isolare la causa con un account INVENTATO. Dopo due tentativi sul conto del titolare (Maestro beta KO, script Node da casa OK, Deno da casa KO), la differenza si è riprodotta senza toccare più il suo account: Deno predefinito → 100004, Deno con solo `User-Agent` cambiato → 100005 (password sbagliata, cioè forma accettata). Cinque prove in un minuto. Fix: developer Sonnet + verificatore Opus (AC6 rosso solo sul doc, un giro). Login riuscito al primo tentativo dopo il deploy, 4 impianti letti, un impianto importato.
+**Non ha funzionato → regola nuova:** #4256 (os/brand) costruita su un'ipotesi presa dal confronto con il sito senza provare prima il runtime: un giro di CI e un tentativo sul conto del titolare spesi. Regola: per un portale che rifiuta la Edge Function, prima si riproduce il rifiuto in locale con lo stesso runtime e un account inventato, poi si scrive la issue (memoria `feedback_portale_rifiuta_riprodurre_con_account_finto`).
+**Decisioni di Davide:** «Prova da un indirizzo di casa», poi «Prova con Deno da casa»; «procedi, sistemiamolo» (fix #4286 fuori dal tetto dei 3 dev-loop, con un developer e un verificatore).
+**Errori miei:** ho proposto a Davide di mergiare #4254/#4264 su uno stato letto ore prima: l'altra sessione le aveva già mergiate. Si rilegge lo stato delle PR subito prima di proporre un'azione su lavoro altrui.
+**Numeri:** 0 in prod, 15 PR in beta oggi (2 mie: #4259, #4287); tentativi sul conto del titolare: 4 (2 KO beta, 1 OK Node, 1 KO Deno) + 1 OK finale. `audit:card-ferme` non completato (oltre 100 s).
+
 ## 2026-12-16 (pomeriggio) — MaestroWeb: pagina Impostazioni impianto disegnata, epica #4233 pronta
 
 **In produzione:** niente da questa sessione (la promozione la fa Davide da un'altra sessione).
