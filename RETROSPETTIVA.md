@@ -9,6 +9,22 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-12-19 — MaestroWeb: Algoritmi V2, epica intera in beta (sette parti, motore in ombra)
+
+**In produzione:** niente codice; tre migration additive applicate con l'ok di Davide (tabelle e funzioni `algo2_*`).
+**In beta, aspetta:** epica #4216 (S510), PR #4315, #4319, #4322, #4324, #4327, #4336, #4342. Servono i valori di Sottotensione (Davide e Ascanio), poi /promuovi e schedule (Davide).
+**Aperto:** #3690 (prova dal vivo della carica dalla rete su Zucchetti) prima di qualunque comando vero di V2; uscita dall'ombra senza issue.
+
+**Ha funzionato:** lanciare una parte dal ramo di quella prima, ancora in CI (#4222 da #4221, #4223 da #4220): la parte dopo era quasi pronta quando la prima entrava in beta. #4223 verde al primo tentativo, #4220 al terzo. Migration sempre spiegata, approvata e applicata prima del merge, con verifica in sola lettura dopo.
+**Non ha funzionato → regola nuova:**
+- Ogni PR costa circa un'ora di CI e le sovrapposizioni su `CLAUDE.md` con altre sessioni hanno imposto giri in più. Nessuna regola nuova: è il caso che il ciclo epica (un ramo, una CI alla fine) vuole risolvere.
+- `prova:codice --verifica` lanciato con tsx invece che con npm: sette prove «incomplete» per «spawn EINVAL», da rifare. Regola: da un worktree senza `.env.local` si passa da `npm-cli.js` con `node --env-file` (memoria `feedback_prova_da_worktree_senza_env`).
+**Decisioni di Davide:** «sì, nella prima versione solo God attiva e regola»; fascia oraria senza limiti; via libera alle tre migration, una alla volta.
+**Errori miei:** il comando sbagliato qui sopra; nel primo spec di prova ho scritto in un campo giustamente disattivo (errore della prova, non dell'app).
+**Numeri:** 7 PR in beta, 0 in produzione; 3 migration; una CI rossa per spegnimento del runner E2E (causa ignota), rilanciata verde; 0 incidenti in produzione; tentativi delle altre cinque parti non misurati in questa voce.
+
+---
+
 ## 2026-12-17 — MaestroWeb: GoodWe si collega (causa: User-Agent di Deno); Impostazioni e Dettagli impianto quasi chiuse
 
 **In produzione:** niente.
