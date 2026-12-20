@@ -9,6 +9,21 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-12-20 — MaestroWeb: Dettagli impianto in Modifica (S527), sette parti in beta e in Revisione con S511
+
+**In produzione:** niente.
+**In beta, aspetta:** epica #4307 (S527): parti A-G #4308-#4314 e fix #4338 (PR #4316, #4321, #4337, #4341, #4343, #4359, #4361, #4362). S527 e S511 in Revisione insieme: la prova a mano è di Davide (8 punti nel commento di S527).
+**Aperto:** #4349 tariffa a 0 salvata come 0,25 (dopo S527), #4360 scritta dello stato al telefono, #4323, #4318. Sette card in In Test (S500, S501, S502, S519, S515, S509, S518) aspettano un `/loop ciclo-prova`: nessuna è bloccata.
+
+**Ha funzionato:** sette parti in serie con il loop supervisionato. Verdetto verde al primo tentativo per C, D (dopo una ripresa per una rete caduta), F e #4338; E e G al secondo. Una PR per parte, nessuno sdoppiamento. Prima di andare avanti, ogni parte è stata provata dal vivo in sola lettura, a 1440 e 390 px, accanto al prototipo.
+**Non ha funzionato → regola nuova:** il ciclo di prova prende sempre la card più vecchia di In Test. Con otto card ferme davanti, S527 non ci arrivava. Le card in In Test si accumulano quando nessuna sessione `/loop ciclo-prova` gira. Si controlla a inizio sessione con `npm run ciclo:log` (memoria `feedback_in_test_si_accumula_senza_loop_prova`).
+**Non ha funzionato → regola nuova:** una parte di un'epica può riscrivere la pagina di un'altra card ancora in In Test: la G di S527 ha ridotto la pagina di S511. In quel caso le due card si provano e si portano in Revisione insieme, e il «Cosa provare» della più vecchia va corretto (stessa memoria).
+**Decisioni di Davide:** la striscia «Modifica attiva» compare solo a Modifica accesa e sposta lo schema in giù, come nel prototipo; su #4349 sono obbligatori F2+F3 (bioraria e trioraria) e i costi fissi quando nasce una tariffa, e con la monoraria F2+F3 = F1; S511 e S527 si portano in Revisione insieme.
+**Errori miei:** nel primo spec della Batteria leggevo `aria-pressed` invece di `aria-checked`, quindi spegnevo la Modifica e la Batteria sembrava vuota. Il campanello è stato un risultato vuoto che non tornava con il resto. `deps:schede` e `audit:card-ferme` superano i 3-5 minuti: vanno in background, mai con `timeout` corto.
+**Numeri:** 19 PR in beta il 19-20/12 (8 di S527); 0 in produzione; dev-loop di S527: 7 parti + 1 fix, tentativi medi circa 1,3; un incidente di rete sulla parte D, ripreso dal punto in cui si era fermato.
+
+---
+
 ## 2026-12-19 — MaestroWeb: Algoritmi V2, epica intera in beta (sette parti, motore in ombra)
 
 **In produzione:** niente codice; tre migration additive applicate con l'ok di Davide (tabelle e funzioni `algo2_*`).
