@@ -9,6 +9,21 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-12-21 — MaestroWeb: menu impianto (S514, S534) e cinque card ferme sbloccate
+
+**In produzione:** niente.
+**In beta, aspetta:** #4282 menu dell impianto con voci d azienda e gruppo God (PR #4366, S514) e #4345 Alert verde nel menu impianto (PR #4368, S534): in Revisione, prova di Davide e Ascanio. S500 (stringhe ZCS, #4205), S501 (caricamento massivo, #4209), S502 (Candidati e Algoritmi, #4210) portate da In Test a Revisione col ciclo di prova.
+**Aperto:** S507 (#4371 e #4318) e S537 (#4372, logo: file definitivi di Ascanio nel corpo) in Pronte supervisionate. S520 in Lavorazione, ambigua, è dell altro ciclo.
+
+**Ha funzionato:** la catena ciclo-auto-intero su due card in fila, fino alla Revisione. Il terzo giro di prova:codice per S502, a PC libero, è uscito verde (i due precedenti rossi solo per lentezza).
+**Non ha funzionato → regola nuova:** un AC «cambiano solo questi file» senza i test fa fallire il verificatore per un fatto formale (S501, AC8 di #4209): negli AC con elenco chiuso dei file si scrivono anche i test e lo spec E2E (memoria feedback_ac_elenco_file_comprende_i_test).
+**Non ha funzionato:** l attesa «PC scarico» contava anche il server di sviluppo sempre acceso di un altra sessione e non sarebbe mai finita: si contano solo vitest, tsc, build, playwright, eslint.
+**Decisioni di Davide:** «procedi in autonomia, non ti sovrapporre all altro ciclo in corso»; «Vai» ad accettare i due file di test nell AC8 di #4209 e portare S501 in Revisione.
+**Errori miei:** nessuno di rilievo; un comando di chiusura si è fermato al primo vitest rosso e ha lasciato preso il lock della prova per qualche ora.
+**Numeri:** 5 PR in beta il 20/12 (2 di questa sessione); 0 in produzione; card portate in Revisione: 5 (S514, S534, S500, S501, S502); prova:codice per #4232 in 3 giri.
+
+---
+
 ## 2026-12-20 — MaestroWeb: Dettagli impianto in Modifica (S527), sette parti in beta e in Revisione con S511
 
 **In produzione:** niente.
