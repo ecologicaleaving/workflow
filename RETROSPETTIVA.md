@@ -9,6 +9,20 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-12-26 — MaestroWeb: impianto di test Maestro Edge, promozione 2.105.0, stringhe di notte (sessione 22-26/12)
+
+**In produzione:** epica #4506 (impianto di test alimentato dall'ESP32, menu «Test» visibile solo a God, PR #4512 e #4526), letture Zucchetti a turni e massimi notturni (#4493, PR #4495), menu bianco e verde (#4500), con la 2.105.0 (PR #4529, 25/12).
+**In beta, aspetta:** #4530 stringhe di notte a 0 W col sole tramontato (PR #4531), S504: entra col prossimo /promuovi.
+**Aperto:** S504 resta in Lavorazione per due difetti trovati riprovandola su beta (letture a 0 W contate nella soglia delle 8; 25 Zucchetti su 91 senza coordinate). La issue è da aprire nella prossima sessione. Firmware dell'ESP32 con aggiornamento a distanza: fermo, manca il sorgente `maestro_edge_esp32_casa.ino`.
+
+**Ha funzionato:** #4530 verde al primo tentativo, sei AC su sei. L'epica #4506 su un ramo e una PR sola: 22 h 46 min in tutto, di cui 5 h 15 di sviluppo e 15 h 27 di attesa dell'ok (notte compresa).
+**Non ha funzionato → regola nuova:** ho dato per buono un «max periodo» perché coincideva col database. Era il massimo delle sole letture salvate, quasi tutte notturne a 0 W, non quello vero. Un valore a schermo si confronta con una fonte indipendente, qui il picco dell'impianto (memoria `feedback_valore_a_schermo_confronto_indipendente`).
+**Decisioni di Davide:** i dati dell'ESP32 e del portale GoodWe restano separati, «un giorno uniremo i dati»; menu «Test» a parte, solo God; le correzioni di S504 si fanno in un'altra sessione.
+**Errori miei:** il «max periodo» di S504 dato per buono, poi corretto; proposta di leggere un contatore GoodWe che in quella casa non c'è; una CI rossa sulla #4512 per il file dei tipi rigenerato con la versione sbagliata di PostgREST.
+**Numeri:** una promozione; dev-loop di #4530 in un tentativo; tentativi medi degli altri loop non misurati; nessun incidente in produzione.
+
+---
+
 ## 2026-12-26 — MaestroWeb: chiusura della sessione 21-25/12, tre promozioni, colori del marchio, candidati batteria
 
 **In produzione:** 2.103.0 (PR #4429, 22/12), 2.104.0 (PR #4496, 24/12), 2.105.0 (PR #4529, 25/12, fatta dall'altra sessione). Con l'ultima gli utenti vedono i colori nuovi e scelgono solo chiaro o scuro (#4521), gli alert della flotta in cima (#4519), il Diviso con scala corretta (#4516, #4518), pannelli e batteria aggiuntivi con soglie modificabili (#4525).
