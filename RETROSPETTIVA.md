@@ -9,6 +9,22 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-12-26 — MaestroWeb: chiusura della sessione 21-25/12, tre promozioni, colori del marchio, candidati batteria
+
+**In produzione:** 2.103.0 (PR #4429, 22/12), 2.104.0 (PR #4496, 24/12), 2.105.0 (PR #4529, 25/12, fatta dall'altra sessione). Con l'ultima gli utenti vedono i colori nuovi e scelgono solo chiaro o scuro (#4521), gli alert della flotta in cima (#4519), il Diviso con scala corretta (#4516, #4518), pannelli e batteria aggiuntivi con soglie modificabili (#4525).
+**In beta, aspetta:** #4528 batteria presente se la capacità è inserita (S505, Ascanio) e #4531 stringhe di notte (S504, altra sessione): entrano col prossimo /promuovi.
+**Aperto:** 19 card in Revisione, da provare da Davide e Ascanio. S504 risulta da spostare in In Test: è dell'altra sessione, non toccata.
+
+**Ha funzionato:** il lucchetto di merge con due sessioni attive sullo stesso beta. Provare l'elenco batteria sulla pagina vera: valutava 17 impianti su 260, i test erano verdi; con #4528 sono 105 e i candidati passano da 1 a 22.
+**Non ha funzionato → regola nuova:**
+- Il «Cosa provare» delle PR successive sulla stessa card si somma: l'esito di S505 è uscito incompleto perché copriva solo l'ultima PR (memoria `feedback_cosa_provare_si_somma_fra_pr`).
+- Suite vitest completa in locale bloccata a memoria bassa: su questo PC si lanciano i test mirati, la suite completa la fa la CI (stessa memoria di `prova_codice_memoria_bassa`).
+**Decisioni di Davide:** l'utente sceglie solo chiaro o scuro, «tutelare il brand con i nostri colori»; variante A dei colori; soglie dei candidati modificabili; capacità inserita = batteria presente; interfaccia proprietario parcheggiata.
+**Errori miei:** risposte in inglese, segnalate più volte da Davide; schede trasparenti in chiaro viste solo confrontando la pagina vera col prototipo, a PR già unita (corrette con #4523); un totale dato a Davide sbagliato (178 impianti invece di 184), poi corretto.
+**Numeri:** 3 promozioni; 10 PR unite il 25/12 (9 in beta, 1 in main); tentativi medi dei loop non misurati.
+
+---
+
 ## 2026-12-21 — MaestroWeb: menu impianto (S514, S534) e cinque card ferme sbloccate
 
 **In produzione:** niente.
