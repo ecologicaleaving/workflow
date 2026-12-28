@@ -3,7 +3,7 @@ name: ciclo-epica
 description: >
   Ciclo epica (MaestroWeb, decisione di Davide del 19/12/2026): con Davide
   presente prende un'epica, riparte dal suo stato attuale e la porta fino a
-  beta su UN solo ramo. Per ogni parte pianifica (Fable 5.2), implementa
+  beta su UN solo ramo. Per ogni parte pianifica (Opus 5.5), implementa
   (Sonnet 5.5) e verifica gli AC (Opus 5.5) con i soli test collegati; prova le
   migration con «Migrations da zero» sul ramo; apre UNA PR alla fine, oppure
   prima di una parte che dichiara «Prova sul campo prima di proseguire». Poi
@@ -37,6 +37,12 @@ autonomo. Tetto dei dev-loop: conta come un dev-loop vivo (massimo 3).
    DOPO la quale serve la prova (decisione A di Davide): lì il ciclo apre la PR
    e si ferma. Senza la riga, una PR sola alla fine.
 
+5. **Parti piccole** (decisione di Davide del 28/12/2026): al massimo 6 AC [UI] e
+   [Codice] per parte. Oltre, si divide la issue prima di partire; il ciclo si ferma
+   con `parte-troppo-grande` (`partiGrandi: true` solo se dividere non ha senso).
+6. **Un solo ciclo alla volta su questo PC**: guarda `ListAgents` e la memoria libera;
+   se un'altra sessione ha un ciclo o una suite in corso, aspetta o chiedi a Davide.
+
 ## Il lancio
 
 ```
@@ -45,6 +51,7 @@ Workflow({
   args: { repo: 'ecologicaleaving/maestroweb', epica: N,
           branch: 'feature/epica-N-<slug>',          // facoltativo
           sessione: '<link della sessione>',
+          giaVerificate: [N, ...],                    // solo in ripresa: parti già verdi o chiuse a mano
           nota: '<radice da non toccare, dove sta la documentazione del vendor, timestamp, divieti>' }
 })
 ```
@@ -58,9 +65,16 @@ sul ramo: si rigiudica prima di riscriverla) e `da_fare`.
 
 - Si ferma prima di una parte senza `ready`, con `needs-decision` o con una
   dipendenza non fatta.
-- Piano, codice, verifica; al massimo 4 tentativi, poi l'epica si ferma lì.
-- Test **solo quelli che servono**: tsc, lint e test collegati a ogni parte;
-  la suite completa una volta sola, nel passo della PR.
+- Piano, codice, verifica; al massimo **2 tentativi**, poi l'epica si ferma lì e il
+  difetto rimasto lo chiude Claudio a mano (vedi sotto).
+- **Il primo giro giudica tutto, il secondo solo ciò che serve**: gli AC rossi e quelli
+  toccati dalla correzione. Gli altri tengono il giudizio di prima. Un AC rosso non
+  rigiudicato resta rosso: lo calcola lo script, non il modello.
+- **Ogni controllo una volta sola**: tsc, lint e test collegati li lancia chi scrive e ne
+  riporta i numeri; chi verifica legge il codice e prova solo ciò che lo insospettisce.
+  La suite completa la fa solo la CI della PR; prima della PR girano i soli test che
+  leggono l'intero repo (censimenti, perimetro, fonti dei valori).
+- **Schermate una volta sola**, a fine epica, prima della PR.
 - Se la parte aggiunge una migration: `gh workflow run migrations-da-zero.yml
   --ref <ramo>` (serve #4326 in `main`; finché manca, l'esito è
   `non_lanciabile` e la migration la prova la CI della PR, nominata in
@@ -70,7 +84,7 @@ sul ramo: si rigiudica prima di riscriverla) e `da_fare`.
 
 `{completata, fermata, motivo, parti, migrazioniNonProvate, pr}`.
 `fermata`: `null` (finita), `prova-sul-campo`, `parte-non-pronta`,
-`dipendenza`, `piano-bloccato`, `parte-rossa`, `ricognizione`, `errore`.
+`dipendenza`, `parte-troppo-grande`, `schermate`, `piano-bloccato`, `parte-rossa`, `ricognizione`, `errore`.
 
 Con una PR aperta:
 1. Leggi le migration nel corpo e **chiedi l'ok a Davide**, una domanda sola,
@@ -86,8 +100,19 @@ Con una PR aperta:
 5. `prova-sul-campo`: dopo il merge fai la prova con Davide, poi rilancia il
    ciclo: riparte dalla parte successiva.
 
-Senza PR (`parte-rossa`, `piano-bloccato`, ...): riporta a Davide il motivo e
+`parte-rossa` e `schermate`: Claudio corregge a mano sul ramo i difetti elencati in
+`motivo`, con un test per ciascuno, poi rilancia con `giaVerificate` e l'elenco delle
+parti già buone, così non si rigiudicano. Non si rilancia il giro sperando che passi.
+
+Senza PR per altri motivi (`piano-bloccato`, ...): riporta a Davide il motivo e
 cosa serve per ripartire. Il lavoro resta sul ramo.
+
+## Perché è fatto così
+
+Su #4389 (27-28/12/2026) il ciclo di prima ha impiegato oltre 10 ore: 4 ore e mezza di
+verifiche, di cui 2 ore e 50 a rigiudicare tutto da capo, e oltre 2 ore di attese. Il
+rischio accettato: un difetto introdotto da una correzione in un AC già verde può
+emergere solo nella CI della PR o nella prova su beta.
 
 ## Divieti
 
