@@ -9,6 +9,40 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-12-28 — MaestroWeb: pagine impianto, rassegna dei To Do, giro di prova (sessione 27-28/12)
+
+**In produzione:** niente.
+**In beta, aspetta:** epica #4586, PR #4590. In Revisione, prova di Davide o Ascanio: S563, S514, S569, S560.
+**Aperto:** S504 (stringhe di notte) si prova solo col buio; epica #4587 (Dettagli impianto) pronta e non lanciata, dopo le modifiche di Davide al workflow; #4615 (messaggio PVGIS).
+
+**Ha funzionato:** un'epica su un ramo solo con una PR sola. Le decisioni di Davide una alla volta, con le opzioni: dieci card passate e i suoi To Do scesi a due. Una sola prova del codice della #4590 è servita per tutte e quattro le card.
+**Non ha funzionato (nessuna regola scritta):**
+- Se beta avanza durante un giro di prova, la guardia di rete blocca le funzioni in sola lettura e i punti risultano da provare a mano. Rimedio: riallineare il worktree a beta e rilanciare.
+- Prove pesanti insieme a tre test browser di un'altra sessione: comandi fermati per memoria. Uno solo alla volta, accordandosi prima.
+- Una card collegata a più epiche ferma `card:in-test`: la parentela delle issue va controllata prima del merge.
+**Decisioni di Davide:** S439 «facciamola controllare prima ad Ascanio»; S524 «usa i miei, ma li cambieremo ancora»; S568 bolletta «solo impostazioni generali»; tema chiaro più scuro con verde (PR #96).
+**Errori miei:** per S560 ho preparato all'inizio 12 punti invece di 20, perché non avevo contato la seconda PR (#4540); spec e verifica rifatti.
+**Numeri:** 1 PR della sessione unita in beta, 4 card provate su 5, 0 difetti nuovi, nessun incidente; tentativi medi dei loop non misurati.
+
+---
+
+## 2026-12-28 — MaestroWeb: importazione OpenSolar ed editor del tetto (sessione 27-28/12)
+
+**In produzione:** niente dell'editor; solo la migration della misura del pannello (#4575), applicata il 28/12.
+**In beta, aspetta:** importazione OpenSolar (S536, epica #4367), numerazione delle falde (S572), «Forza» e «Ombra» (S571), misure del pannello (S577): prova di Davide e Ascanio. #4588 «editor semplificato» non ha scheda: va inclusa nella promozione.
+**Aperto:** domanda ad Ascanio su «Ruota moduli» con pannelli forzati (S571).
+
+**Ha funzionato:** l'anteprima da toccare prima del codice: tre giri con Davide e poi una sola implementazione. Il verificatore indipendente ha trovato un difetto coi test verdi: «Riempi» cancellava i pannelli forzati che sporgevano di 5 cm o meno (#4608). Le sessioni si sono accordate su turno di merge e memoria del PC.
+**Non ha funzionato → regola nuova:**
+- Prima versione dell'anteprima troppo didascalica (memoria `feedback_interfacce_per_tecnici_non_didascaliche`).
+- Cedere il lucchetto di merge a un'altra sessione non è garantito: appena rilasciato l'ha preso una terza PR (#4593). Nessuna regola scritta: serve un passaggio di mano nello strumento, da decidere.
+- Sessioni parallele su 16 GB: comandi in background fermati più volte per memoria. Un solo lavoro pesante alla volta, tenuto in primo piano.
+**Decisioni di Davide:** «deve essere immediato non didascalico»; sul tetto piano resta la distanza anti-ombra; PR workflow #95 unita con i privilegi di amministratore.
+**Errori miei:** PR #4609 aperta prima della fine del controllo dei tipi, con un giro di CI perso; criteri della #4608 in un formato che lo strumento non leggeva; aggiornamento delle dipendenze dato per «in corso» quando era fallito.
+**Numeri:** 7 PR unite in beta, nessuna promozione della sessione; tentativi medi dei loop non misurati; nessun incidente.
+
+---
+
 ## 2026-12-26 — MaestroWeb: impianto di test Maestro Edge, promozione 2.105.0, stringhe di notte (sessione 22-26/12)
 
 **In produzione:** epica #4506 (impianto di test alimentato dall'ESP32, menu «Test» visibile solo a God, PR #4512 e #4526), letture Zucchetti a turni e massimi notturni (#4493, PR #4495), menu bianco e verde (#4500), con la 2.105.0 (PR #4529, 25/12).
