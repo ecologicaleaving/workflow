@@ -52,6 +52,7 @@ Workflow({
           branch: 'feature/epica-N-<slug>',          // facoltativo
           sessione: '<link della sessione>',
           giaVerificate: [N, ...],                    // solo in ripresa: parti già verdi o chiuse a mano
+          solo: [N, ...],                             // facoltativo: le altre parti dell'epica restano fuori dal giro
           nota: '<radice da non toccare, dove sta la documentazione del vendor, timestamp, divieti>' }
 })
 ```
