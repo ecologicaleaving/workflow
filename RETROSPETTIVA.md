@@ -9,6 +9,23 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-12-28 — MaestroWeb: importazione OpenSolar ed editor del tetto (sessione 27-28/12)
+
+**In produzione:** niente dell'editor; solo la migration della misura del pannello (#4575), applicata il 28/12.
+**In beta, aspetta:** importazione OpenSolar (S536, epica #4367), numerazione delle falde (S572), «Forza» e «Ombra» (S571), misure del pannello (S577): prova di Davide e Ascanio. #4588 «editor semplificato» non ha scheda: va inclusa nella promozione.
+**Aperto:** domanda ad Ascanio su «Ruota moduli» con pannelli forzati (S571).
+
+**Ha funzionato:** l'anteprima da toccare prima del codice: tre giri con Davide e poi una sola implementazione. Il verificatore indipendente ha trovato un difetto coi test verdi: «Riempi» cancellava i pannelli forzati che sporgevano di 5 cm o meno (#4608). Le sessioni si sono accordate su turno di merge e memoria del PC.
+**Non ha funzionato → regola nuova:**
+- Prima versione dell'anteprima troppo didascalica (memoria `feedback_interfacce_per_tecnici_non_didascaliche`).
+- Cedere il lucchetto di merge a un'altra sessione non è garantito: appena rilasciato l'ha preso una terza PR (#4593). Nessuna regola scritta: serve un passaggio di mano nello strumento, da decidere.
+- Sessioni parallele su 16 GB: comandi in background fermati più volte per memoria. Un solo lavoro pesante alla volta, tenuto in primo piano.
+**Decisioni di Davide:** «deve essere immediato non didascalico»; sul tetto piano resta la distanza anti-ombra; PR workflow #95 unita con i privilegi di amministratore.
+**Errori miei:** PR #4609 aperta prima della fine del controllo dei tipi, con un giro di CI perso; criteri della #4608 in un formato che lo strumento non leggeva; aggiornamento delle dipendenze dato per «in corso» quando era fallito.
+**Numeri:** 7 PR unite in beta, nessuna promozione della sessione; tentativi medi dei loop non misurati; nessun incidente.
+
+---
+
 ## 2026-12-26 — MaestroWeb: impianto di test Maestro Edge, promozione 2.105.0, stringhe di notte (sessione 22-26/12)
 
 **In produzione:** epica #4506 (impianto di test alimentato dall'ESP32, menu «Test» visibile solo a God, PR #4512 e #4526), letture Zucchetti a turni e massimi notturni (#4493, PR #4495), menu bianco e verde (#4500), con la 2.105.0 (PR #4529, 25/12).
