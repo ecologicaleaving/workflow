@@ -9,6 +9,22 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-12-28 — Secondo esecutore E2E, chat AI in tutte le pagine, misura dei giri di CI
+
+**In produzione:** niente oggi.
+**In beta, aspetta:** #4602 chat AI in tutte le pagine (Davide: 3 domande sull'insieme e 5 sugli alert, poi noi confrontiamo i numeri); #4617 secondo esecutore E2E col database di test locale (noi: prova con due PR insieme, AC6 di #4616).
+**Aperto:** #4618 meno giri di CI a vuoto (`ready`, supervisionato); sette parti della chat AI create e non avviate (#4580, #4621, #4579, #4620, #4581, #4622, #4623): le sblocca il via di Davide.
+
+**Ha funzionato:** provare la suite intera a mano sulla VPS col database nuovo PRIMA del merge (422 prove passate in 23,8 minuti, come un giro normale): il secondo esecutore è stato acceso senza sorprese. Misurare prima di proporre: i 160 giri di CI della settimana, letti uno per uno, hanno cambiato il piano.
+**Non ha funzionato → regola nuova:**
+- Avevo proposto prove nel browser «solo sulle pagine toccate» senza misurare: 36 PR su 40 toccano codice comune, il guadagno era su 3 PR. Regola: prima di proporre di tagliare test, misurare che cosa fa partire i giri (memoria `project_ci_giri_a_vuoto_4618`).
+- Il 43% dei giri di CI è a vuoto: 71 su 160 partono da una correzione spinta su una PR già aperta. Regola in arrivo con #4618: PR in bozza finché il lavoro non è chiuso, un controllo prima del push, correzioni in un push solo (da scrivere nelle skill dei cicli).
+- Un `rm` a glob in `/tmp` ha cancellato file temporanei di altre sessioni. Regola: file temporanei in una cartella propria nello scratchpad (memoria `feedback_tmp_glob_cancella_file_altrui`).
+- Cedere il lucchetto di merge non garantisce l'ordine: lo ha preso subito un'altra PR. Ci si accorda fra sessioni prima di rilasciare.
+**Decisioni di Davide:** «Procedi, questa cosa ha urgenza» (database di test accanto all'esecutore); RiLibro «è un progetto finito si può cancellare tutto»; prima meno giri di CI, poi CI più veloce; «crea le parti ma non avviare».
+**Errori miei:** ho frainteso «CD di test» (era il DB) e ho proposto un sito di prova; ho detto che nessun impianto Sungrow ha più inverter, mentre uno ne ha quattro in una riga sola; due segreti di altri progetti sono comparsi nell'output leggendo registri e crontab della VPS (detto a Davide, da rigenerare).
+**Numeri:** 3 PR mie in beta oggi (#4602, #4617 e la correzione dei colori dentro la #4602), 0 in produzione; ciclo epica della chat AI circa 10 ore (troppo: da qui le parti da massimo 6 punti); CI di una PR circa un'ora; disco della VPS vecchia da 14,5 a 45 GB liberi.
+
 ## 2026-12-26 — MaestroWeb: impianto di test Maestro Edge, promozione 2.105.0, stringhe di notte (sessione 22-26/12)
 
 **In produzione:** epica #4506 (impianto di test alimentato dall'ESP32, menu «Test» visibile solo a God, PR #4512 e #4526), letture Zucchetti a turni e massimi notturni (#4493, PR #4495), menu bianco e verde (#4500), con la 2.105.0 (PR #4529, 25/12).
