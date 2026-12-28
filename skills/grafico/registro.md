@@ -4,6 +4,7 @@ La più recente sta in cima e vince. Solo parole e scelte di Davide. Stati: `dec
 
 | Data | Decisione | Vale per | Stato | Dove |
 |---|---|---|---|---|
+| 28/12/2026 | Pagine di lavoro: «troppo scolastico, è rivolto a dei tecnici, dei professionisti, deve essere immediato non didascalico». Comandi sulla foto, tabelle modificabili sul posto, nessuna istruzione. | MaestroWeb, editor del tetto; per le altre pagine chiedere | in prova | MaestroWeb #4588 |
 | 27/12/2026 | Menu del portale: «quando è chiuso solo logo, quando si apre la scritta "Maestro Lead", fatta come la maestro energy del menu di maestroweb (dimensioni, font …) il portale è speculare». **Eccezione al kit:** la parola «lead» sotto «maestro», ricavata dalle lettere di «energy». | Lead | in prova | maestro-lead #90 |
 | 27/12/2026 | Icona: «bianco su sfondo blu»; «il blu deve avere lo stesso tipo di sfumatura del logo originale verde». **Eccezione al kit:** icona in blu. | Lead | in prova | maestro-lead #89 |
 | 27/12/2026 | «Fai il logo un pelo più alto, la mano è il nostro centro»: nelle icone si centra la mano, non l'ingombro con la bacchetta. | Lead; per gli altri prodotti chiedere | in prova | maestro-lead #89 |
