@@ -72,11 +72,12 @@ La Revisione è il controllo di chi prova, non un cancello per ogni issue.
 
 ## Promozione
 
-`/promuovi` porta in produzione **tutta beta, sempre**.
+`/promuovi` porta in produzione **tutta beta, sempre**. È l'unica parola di Davide: in `beta` si entra a CI verde senza chiedere, e `/approva` è ritirata.
 
 1. PR da `beta` verso `main` con issue, migration, secret nuovi (solo i nomi), funzioni ancora spente e come tornare indietro.
 2. CI verde, merge `--merge`, deploy, smoke test.
-3. Le card approvate stanno in «Fatte» e prendono l'etichetta «in produzione». Quelle non ancora approvate restano dove sono, con la stessa etichetta: si vede cosa è uscito senza essere stato guardato.
+3. **Rilascio urgente:** unica eccezione, solo su ordine esplicito di Davide. La sola correzione parte da un ramo da `main`, con issue, PR verso `main`, CI verde e smoke, e rientra subito in `beta`.
+4. Le card approvate stanno in «Fatte» e prendono l'etichetta «in produzione». Quelle non ancora approvate restano dove sono, con la stessa etichetta: si vede cosa è uscito senza essere stato guardato.
 
 ## Pannello (MW)
 
