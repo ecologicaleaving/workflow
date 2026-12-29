@@ -9,6 +9,21 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-12-29 — MaestroWeb: rassegna dei To Do di Davide e promozione completa 2.107.0
+
+**In produzione:** 2.107.0 (PR #4632, promozione completa di beta, deploy e smoke verdi: 86 passati, 0 falliti). Entrano la chat AI in tutte le pagine (solo God, #4548-#4551, #4561-#4563, #4577), l'editor del tetto semplificato e OpenSolar (#4588 e collegate), le correzioni delle pagine impianto (epica #4586), la scelta dei calendari Google (#4595, parte 1), le parti di database di Lead (#4591, #4607, #4610, #4627) e il secondo esecutore E2E (#4616).
+**In beta, aspetta:** #4631 tipi del venduto in trattativa (sessione di Lead): entra col prossimo /promuovi.
+**Aperto:** sette parti della chat AI non avviate (le sblocca il via di Davide); #4618 meno giri di CI (`ready`, supervisionato); #4629 e #4630 appuntamenti dei calendari (`ready`); #4089 Trading Estivo (la ricostruzione scrive in produzione: sì di Davide al momento); S581 blocchi di pannelli (devo a Davide un'anteprima da toccare prima del codice); 11 card in Revisione e S504 In Test da provare.
+
+**Ha funzionato:** la rassegna dei To Do una card alla volta: cinque card e tre issue senza card decise in un giro, ognuna registrata prima della successiva. Per la promozione, registrare PRIMA del merge le sei migration già applicate a mano: il deploy ha eseguito solo quella nuova. Chiedere alla sessione di Lead i fatti sulla sua parte prima di unire, e avvisarla a deploy verde.
+**Non ha funzionato → regola nuova:**
+- Dodici card erano rimaste in «Approvate» dalle tre promozioni complete del 22, 24 e 25/12: `approva:card-in-produzione --pr` sposta solo le card delle issue elencate nel corpo della PR. Regola: dopo ogni promozione si rilegge «Approvate», che deve restare vuota o spiegata; le rimaste si recuperano con `--card S<n>` (memoria `feedback_dopo_promozione_approvate_vuota`).
+- `versione:rilascio` proponeva 3.0.0 per un commit `feat(lead)!` su RPC mai state in produzione: versione messa a mano a 2.107.0, col motivo nel commit e nella PR. La versione proposta si legge prima di accettarla.
+- `approva-promote --dry-run` fermo oltre 15 minuti senza output, `approva:card-in-produzione` con dodici card oltre i quattro minuti: i comandi lenti della promozione si lanciano in background, e subito dopo un `git fetch` (il primo spostamento è stato rifiutato perché beta locale era indietro di un commit; nessuna scrittura).
+**Decisioni di Davide:** S524 «Pagina ora, solo God»; S576 resta nei suoi To Do finché lui e Ascanio non allineano i prezzi; S579 dopo, quando gli appuntamenti si vedono; S580 chiedere ad Ascanio; S581 «Blocchi veri, da un'anteprima»; #4089 «Frase e ricostruzione»; #4130 e #3596 chiuse come superate; #4595 «Solo vedere, per ora»; «potresti fare un bel promuovi», poi «procedi con tutto».
+**Errori miei:** `gh` in parallelo con scrittura sullo stesso file (righe mescolate, rifatto con un file per issue); più comandi lasciati scadere al limite di tempo invece di lanciarli in background; l'esito del recupero delle card promesso a Davide e scritto solo alla ripresa della sessione.
+**Numeri:** 1 promozione (40 issue elencate), 6 migration registrate e 1 applicata dal deploy, 18 card da Approvate a BackLog, 53 issue chiuse, 8 decisioni registrate nella rassegna; nessun dev-loop; nessun incidente. Durata della promozione dal sì al deploy verde: non misurata.
+
 ## 2026-12-28 — Secondo esecutore E2E, chat AI in tutte le pagine, misura dei giri di CI
 
 **In produzione:** niente oggi.
