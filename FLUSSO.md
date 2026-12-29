@@ -76,13 +76,13 @@ La Revisione è il controllo di chi prova, non un cancello per ogni issue.
 
 1. PR da `beta` verso `main` con issue, migration, secret nuovi (solo i nomi), funzioni ancora spente e come tornare indietro.
 2. CI verde, merge `--merge`, deploy, smoke test.
-3. Le card già approvate passano a «Fatte». Le altre restano dove sono, con l'etichetta «in produzione».
+3. Le card approvate stanno in «Fatte» e prendono l'etichetta «in produzione». Quelle non ancora approvate restano dove sono, con la stessa etichetta: si vede cosa è uscito senza essere stato guardato.
 
 ## Pannello (MW)
 
 Sette sezioni: **To Do · Idee · Pronte · In corso · Revisione · Fatte · Archivio**. Le stesse valgono per le card di Maestro Lead.
 
-- **To Do:** aspetta una persona precisa. Qui entrano anche le segnalazioni dei clienti.
+- **To Do:** aspetta una persona precisa. Qui nascono anche le segnalazioni dei clienti, assegnate ad Ascanio.
 - **Idee:** non ancora guardate dal triage.
 - **Pronte:** una coda sola, nell'ordine deciso da Davide.
 - **In corso:** a che punto è lo dice un'etichetta letta da GitHub (PR aperta, in beta, provata).
