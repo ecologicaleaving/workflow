@@ -42,12 +42,17 @@ dura di più tiene il lock e il successivo esce `noop`.
 ```bash
 cd ~/Documents/00-Progetti/MaestroWeb
 git fetch -q origin beta
+git pull --ff-only origin beta      # prima di OGNI giro
 npm run -s ciclo:prova -- --json --lock
 ```
 
+Se il pull ha cambiato `package-lock.json`, prima di `ciclo:prova` lancia `npm run setup`.
+Se il pull fallisce (ramo diverso da `beta`, storia divergente, file modificati) il giro
+non parte: riporta il motivo, senza forzare nulla.
+
 | esito | cosa fai |
 |---|---|
-| `Missing script` | radice vecchia: `git pull --ff-only` su `beta`; se manca ancora, fine, `noop`. Non improvvisare la selezione a mano |
+| `Missing script` | lo script non è ancora in `beta`: fine, `noop`. Non improvvisare la selezione a mano |
 | `{"ciclo":"spento"}` | fine, `noop`. Interruttore: `~/.claude/ciclo-autonomo.json` → `"prova": true`. **Lo accende solo Davide** |
 | exit 2 «giro già in corso» | fine, `noop`. Il lock è di un altro giro: non toccarlo |
 | `"prossima": null` | `--unlock`, fine, `noop`. Il JSON elenca le `scartate` col motivo: se ce ne sono, dillo in una riga |
