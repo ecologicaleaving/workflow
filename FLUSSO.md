@@ -23,7 +23,7 @@ Restano automatici il triage delle card e il ciclo di prova (MW).
 
 Le squadre possono essere più d'una, anche su macchine diverse. Il dettaglio è in [`STANDARD-SQUADRE.md`](STANDARD-SQUADRE.md).
 
-**«Dobbiamo automatizzare il più possibile senza rischiare»** (Davide, 30/12/2026). Le squadre lavorano anche senza Davide presente, dalla issue con `ready` fino al merge in `beta` a CI verde. Si fermano e aspettano lui, senza eccezioni, per: migration, secret, VPS, scritture sui dati di produzione, pubblicazioni di Lead, scelte di prodotto o di aspetto, un cancello che chiede «lo decide una persona», `/promuovi`. Nel dubbio se una cosa è rischiosa, è rischiosa: ci si ferma su quella e si prosegue col resto.
+**«Dobbiamo automatizzare il più possibile senza rischiare»** (Davide, 30/12/2026). Le squadre lavorano anche senza Davide presente, dalla issue con `ready` fino al merge in `beta` a CI verde. Si fermano e aspettano lui, senza eccezioni, per: migration, secret, VPS, scritture sui dati di produzione, pubblicazioni di Lead, scelte di prodotto o di aspetto, un cancello che chiede «lo decide una persona», `/promuovi`, e prima del merge in `beta` di una PR che tocca una Edge Function «hardware» nel manifesto o il codice che importa (MW). Le altre Edge Function entrano a CI verde. Nel dubbio se una cosa è rischiosa, è rischiosa: ci si ferma su quella e si prosegue col resto.
 
 - **Una sessione fa da Orchestratore e non implementa.** Manda i lanci, sposta le card e porta a Davide le domande, una alla volta. Le sessioni le apre Davide.
 - **Ogni macchina ha un clone pulito dedicato.** Le squadre non leggono `.env.local`. Le prove dal vivo le fa una sessione dedicata, riallineata a `origin/beta` prima di ogni giro.

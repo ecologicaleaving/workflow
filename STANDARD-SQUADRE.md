@@ -23,7 +23,10 @@ Dettaglio della sezione «Più macchine e più squadre» di [`FLUSSO.md`](FLUSSO
 - pubblicazioni di Lead;
 - scelte di prodotto o di aspetto;
 - un cancello che chiede «lo decide una persona»;
-- `/promuovi`.
+- `/promuovi`;
+- merge in `beta` di una PR che tocca una Edge Function «hardware», o il codice che queste importano (MW).
+
+**Edge Function (MW, decisione di Davide del 30/12/2026).** Su `beta` girano col codice nuovo sugli inverter veri. Quali sono «hardware» lo dice il manifesto, `src/lib/manifesto-funzioni.ts`, non il giudizio della squadra. Una funzione che nel manifesto non c'è vale «hardware». Le altre entrano a CI verde.
 
 **Nel dubbio se una cosa è rischiosa, è rischiosa.** Ci si ferma su quella e si prosegue col resto.
 
