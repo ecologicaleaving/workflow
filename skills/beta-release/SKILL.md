@@ -19,7 +19,8 @@ scrive `/promuovi`: skill `promuovi`.
 
 ## 1. Merge in beta
 
-Solo a CI verde, senza chiedere, sempre `--merge`. Su MaestroWeb si segue la
+Solo a CI verde, senza chiedere, salvo le fermate di «Più macchine e più squadre»
+(`FLUSSO.md`); sempre `--merge`. Su MaestroWeb si segue la
 sequenza di `FLUSSO.md` (`merge:lucchetto`, `pr:sovrapposizione`, merge,
 `rilascia`); dettagli ed exit code in `docs/ci.md`. Negli altri repo:
 
