@@ -1,8 +1,8 @@
 ---
 name: ciclo-epica
 description: >
-  Ciclo epica (MaestroWeb, decisione di Davide del 19/12/2026): con Davide
-  presente prende un'epica (o una card con una sola issue, che conta come unica
+  Ciclo epica (MaestroWeb, decisione di Davide del 19/12/2026): anche senza
+  Davide presente prende un'epica (o una card con una sola issue, che conta come unica
   parte), riparte dal suo stato attuale e la porta fino a
   beta su UN solo ramo. Per ogni parte pianifica (Opus 5.6), implementa
   (Sonnet 5.6) e verifica gli AC (Opus 5.6) con i soli test collegati; prova le
@@ -27,8 +27,18 @@ version: 1.1.0
 
 ## Chi lo avvia
 
-Solo Davide, presente. Le migration vogliono il suo ok, quindi il ciclo non è
-autonomo. Quante squadre girano insieme lo decide l'orchestratore in base alla memoria
+Una squadra, su lancio dell'Orchestratore, anche senza Davide presente. Le sessioni le
+apre lui. Il ciclo si ferma e aspetta il suo ok, senza eccezioni, per:
+
+- migration, secret, VPS, scritture sui dati di produzione;
+- pubblicazioni di Lead, scelte di prodotto o di aspetto;
+- un cancello che chiede «lo decide una persona», `/promuovi`;
+- il merge in `beta` di una PR che tocca una Edge Function «hardware» nel manifesto
+  (`src/lib/manifesto-funzioni.ts`) o il codice che queste importano. Le altre entrano a
+  CI verde. Lo dice il manifesto, non la squadra.
+
+Nel dubbio una cosa è rischiosa: ci si ferma su quella e si prosegue col resto. Le
+domande per Davide passano dall'Orchestratore. Quante squadre girano insieme lo decide l'orchestratore in base alla memoria
 libera della macchina e ai runner di CI; vedi `FLUSSO.md`.
 
 ## Quale card
@@ -144,7 +154,8 @@ emergere solo nella CI della PR o nella prova su beta.
 
 ## Divieti
 
-- Mai `main`, mai merge senza CI verde, mai migration senza l'ok di Davide.
+- Mai `main`, mai merge senza CI verde, mai migration senza l'ok di Davide,
+  mai merge di una Edge Function «hardware» senza il suo ok.
 - Mai un secondo ramo o una seconda PR per la stessa epica.
 - Mai `Closes` dell'epica, salvo nella PR che contiene l'ultima parte, e solo se tutte le
   altre parti sono già in beta o chiuse da questa stessa PR.
