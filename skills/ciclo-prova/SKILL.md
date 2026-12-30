@@ -1,56 +1,33 @@
 ---
 name: ciclo-prova
 description: >
-  Ciclo autonomo, pezzo 3 (MaestroWeb #2791): a ogni giro prende LA PRIMA card
-  in «In Test» (mergiata in beta, CI verde, manca la prova dal vivo), scrive ed
-  esegue su beta uno spec Playwright per ogni punto di «Cosa provare» che può
-  provare, e poi la porta in Revisione (nessun difetto: i punti che non può
-  provare restano per la persona che rivede), la fa rientrare nella coda da cui
-  era partita (almeno un difetto) o la lascia in In Test con un commento (esito
-  malformato o punti non coperti). Dal 16/10/2026 (MaestroWeb #2885) verifica
-  anche i punti `[Codice]` sul codice, con un verificatore Opus distinto e i
-  controlli sul commit di merge. Una card alla volta, mai `main`, mai scritture
-  su Supabase. Si usa in una sessione Claude Code dedicata con `/loop`, distinta
-  da triage e sviluppo. Trigger: «/loop ciclo-prova», «giro di prova».
-version: 1.4.0
+  Ciclo di prova (MaestroWeb): a ogni giro prende UNA card col lavoro tutto in
+  beta e la CI verde, prova dal vivo su beta i punti di «Cosa provare» con
+  Playwright e verifica sul codice i punti `[Codice]` con un verificatore Opus
+  distinto. Poi la porta in Revisione (nessun difetto: i punti che non può
+  provare restano per chi rivede), la rimanda in «Pronte» con la issue di fix
+  (almeno un difetto) o la lascia dov'è con un commento (esito incompleto). Mai
+  `main`, mai scritture su Supabase. In automatico gira in una sessione dedicata
+  con `/loop`. Trigger: «/loop ciclo-prova», «giro di prova».
+version: 2.0.0
 ---
 
 # Skill: ciclo-prova
 
-> Riferimenti: MaestroWeb #2791 (disegno e decisioni di Davide del 12/10/2026),
-> #2772 («In Test»), #1723 (la card si sposta a mano), skill `ciclo-sviluppo`
-> (pezzo 2, la sessione gemella), CLAUDE.md di MaestroWeb → «Ciclo di prova
-> (#2791)».
+> Regole: `FLUSSO.md`, «Prova e Revisione». Dettagli del codice in MaestroWeb:
+> `docs/ciclo-prova.md`, `docs/ciclo-prova-codice.md`, `docs/ciclo-prova-guardia.md`.
 
-## Perché esiste
+## Chi decide
 
-Il ciclo di sviluppo si ferma alla card in **In Test**. Fino al 12/10/2026 la
-prova dal vivo la faceva Davide a mano, una card alla volta. Qui la fa una
-sessione dedicata, **ma le regole non stanno in questa skill: stanno nel
-codice**. Tu scrivi gli spec e racconti cosa hai visto; chi decide se una card
-può andare in Revisione sono tre script che ricalcolano il verdetto da zero e
-rifiutano ciò che non torna. Se la skill e il codice non sono d'accordo,
-vince il codice.
+**Le regole stanno nel codice, non qui.** Tu scrivi gli spec e racconti cosa hai
+visto; tre script ricalcolano il verdetto da zero e rifiutano ciò che non torna. Se
+la skill e il codice non sono d'accordo, vince il codice.
 
-**Davide ha deciso (12/10/2026):**
-
-- strumento: **Playwright** con i conti di prova dall'ambiente, contro **beta**;
-- esito KO: la card torna nella coda **da cui era partita** (`pronte_auto` se
-  partiva da lì, `pronte_sup` se partiva dal loop supervisionato);
-- esito OK (cambiato il 13/10/2026, MaestroWeb #2830): il ciclo **esaurisce le
-  prove che può fare** e, **se nessun punto è KO**, la card va in **Revisione**.
-  I punti che non può provare (`[Azione]`, `[Campo]`, dati assenti nel sito di
-  prova, ruolo senza conto) restano nel commento come «da provare a mano»: li
-  prova la persona che rivede. Prima era «solo se OGNI punto è osservato»: una
-  card con un `[Azione]` non arrivava mai in Revisione;
-- i punti **`[Codice]`** (cambiato il 15/10/2026, MaestroWeb #2885): il ciclo
-  **ripete le verifiche che faceva Claudio dopo l'implementazione**. La card che
-  esce da In Test o va in Revisione, o torna nel ciclo di lavorazione. Un
-  `[Codice]` non si prova nel browser: si verifica sul codice (punto 3b).
-
-⚠️ Questo **supera**, per questo ciclo soltanto, la regola «in Revisione la
-porta una persona che ha provato» (#1723). Ogni altro comando automatico
-resta escluso.
+- Nessun punto KO → **Revisione**. I punti che il ciclo non può provare
+  (`[Azione]`, `[Campo]`, dati assenti, ruolo senza conto) restano «da provare a
+  mano» e non la bloccano (decisione di Davide, #2830).
+- Almeno un KO → issue di fix e la card torna in **Pronte**.
+- Un `[Codice]` non si prova nel browser: si verifica sul codice (punto 3b).
 
 ⚠️ **Beta legge il DB di produzione** e parla con inverter veri. La prova è
 carico reale: una card alla volta, sessioni brevi, mai un'azione che scriva.
@@ -65,22 +42,31 @@ dura di più tiene il lock e il successivo esce `noop`.
 ```bash
 cd ~/Documents/00-Progetti/MaestroWeb
 git fetch -q origin beta
+git pull --ff-only origin beta      # prima di OGNI giro
 npm run -s ciclo:prova -- --json --lock
 ```
 
+Se il pull ha cambiato `package-lock.json`, prima di `ciclo:prova` lancia `npm run setup`.
+Se il pull fallisce (ramo diverso da `beta`, storia divergente, file modificati) il giro
+non parte: riporta il motivo, senza forzare nulla.
+
 | esito | cosa fai |
 |---|---|
-| `Missing script` | #2791 non è nel checkout: `git pull` su `beta`; se manca ancora, fine, `noop`. Non improvvisare la selezione a mano |
+| `Missing script` | lo script non è ancora in `beta`: fine, `noop`. Non improvvisare la selezione a mano |
 | `{"ciclo":"spento"}` | fine, `noop`. Interruttore: `~/.claude/ciclo-autonomo.json` → `"prova": true`. **Lo accende solo Davide** |
 | exit 2 «giro già in corso» | fine, `noop`. Il lock è di un altro giro: non toccarlo |
 | `"prossima": null` | `--unlock`, fine, `noop`. Il JSON elenca le `scartate` col motivo: se ce ne sono, dillo in una riga |
 | `"prossima": {...}` | vai al punto 1 con quella, **solo quella** |
 
+Per provare **una card precisa** (di solito quella appena integrata) aggiungi `--card
+S<n>`: prende solo quella, oppure esce 1 col motivo e senza tenere il lock. La radice
+deve essere alla punta di `origin/beta`: indietro, la guardia di rete blocca di più e
+punti già buoni diventano «da provare a mano».
+
 Lo script è di **sola lettura**. `--lock` annota nel lock quale card stai
 provando, così un secondo giro la riconosce (`giro-in-corso`).
 
-La `prossima` porta: `cardNo`, `titolo`, `pr`, `issue`, `partenza` (la sezione
-da cui la card è arrivata e da dove l'ha letta), `cosaProvare` e **`punti`**
+La `prossima` porta: `cardNo`, `titolo`, `pr`, `issue`, `cosaProvare` e **`punti`**
 (`n`, `testo`, `tag`, `automatizzabile`, e per i `[Codice]` `fonte: "codice"` con
 `codice: {issue, ac, testoHash}`) più **`codice`**: l'elenco delle PR da verificare
 sul codice (`[{pr, issue}]`). **I punti sono quelli, non li riscrivi e non ne
@@ -107,10 +93,10 @@ verificabili). Per un ruolo diverso da `azienda` lo spec usa
 `test.use({ ruolo: '<nome>' })` **solo a livello di file** (Playwright lo
 rifiuta in un describe), mai `process.env` né `storageState`. Il punto porta
 `ruolo`/`ruoloFonte` nel JSON (marcatura `[ruolo: <nome>]` oppure inferenza).
-Limite: la guardia di rete lascia passare solo le **letture**: le pagine che
-leggono via RPC (POST `/rest/v1/rpc/*`) restano non verificabili anche col
-superadmin, e per il superadmin non c'è screenshot, solo l'esito testuale. Non cercare credenziali, non leggere `.env.local`, non
-copiare un valore.
+Limite: la guardia di rete lascia passare solo le **letture** (comprese le RPC e le
+Edge Function che il codice ha provato di sola lettura); una richiesta bloccata rende
+il punto non verificabile. Per il superadmin non c'è screenshot, solo l'esito
+testuale. Non cercare credenziali, non leggere `.env.local`, non copiare un valore.
 
 ### 2. Scrivi gli spec — fuori dal repo
 
@@ -129,8 +115,8 @@ Regole degli spec, tutte verificate dal codice:
 - niente `unroute`, `newContext`, `APIRequest`, `request.post|put|patch|delete`:
   aggirano la guardia e lo spec viene rifiutato;
 - **nessuna credenziale nello spec, nel nome di un file, in un commento**: il
-  login è già fatto via API dal global-setup (`E2E_SUPABASE_EMAIL`/`PASSWORD`
-  dall'ambiente). Non digiti mai una password;
+  login lo fa la fixture, in memoria, coi conti dell'ambiente. Non digiti mai una
+  password;
 - niente trace, niente video (spenti dalla config); screenshot solo sui
   fallimenti, e restano fuori dal repo;
 - un punto **osservabile** si prova asserendo ciò che l'utente vede
@@ -171,7 +157,7 @@ difetto dell'app: se il fallimento viene da te, correggi lo spec e riesegui
 Se un riesame manuale ti convince che un `ko` è un falso positivo, **non** lo
 trasformi in `ok` a mano: correggi lo spec e riesegui.
 
-### 3b. Verifica i punti `[Codice]` (MaestroWeb #2885)
+### 3b. Verifica i punti `[Codice]`
 
 Per **ogni PR** nell'elenco `codice` della coda (se è vuoto, salta il passo).
 Le regole stanno nel codice (`docs/ciclo-prova-codice.md` di MaestroWeb): tu
@@ -182,10 +168,14 @@ npm run -s prova:codice -- --prompt --pr <n> --cartella <cartella>
 # → <cartella>/prompt-verificatore-<n>.md
 ```
 
+Se il verdetto dato sulla PR (`verdetto:salva`) vale ancora per tutti gli AC, lo
+script lo riusa: non scrive nessun prompt, e `--verifica` si lancia senza
+`--verdetto`. Altrimenti:
+
 1. **Un agente Opus distinto** da chi ha scritto il codice e da te esegue il
-   prompt: giudica ogni AC `[Codice]` sul **diff reale** della PR mergiata
-   (non sulla descrizione) e salva il suo JSON in `<cartella>/verdetto.json`.
-   Non dargli la descrizione né i commit del developer. Il verificatore non
+   prompt così com'è: giudica ogni AC `[Codice]` sul **diff reale** della PR
+   integrata e salva il suo JSON in `<cartella>/verdetto.json`. Il testo della PR è
+   già nel prompt, come dichiarazioni da riscontrare. Il verificatore non
    scrive su GitHub, non fa commit né push, non installa dipendenze (solo
    `worktree:link`, e il worktree si toglie con `worktree:remove`).
 2. I **controlli li esegue il ciclo**, non l'agente, sul commit di merge in
@@ -212,8 +202,7 @@ npm run -s ciclo:prova -- --componi <cartella> --card S<n>
 Un `[Codice]` è `ok` solo con verdetto `pass` su QUELL'AC, CI di beta verde sul
 commit di merge e controlli verdi; un `fail` o un controllo rosso lo rende `ko`
 (la card rientra come per un ko del browser); tutto il resto è «da provare a
-mano» o `incompleto`. Un `[Codice]` dichiarato `ok` con fonte `browser` il
-codice lo declassa. **Se il verificatore non risponde o il verdetto è illeggibile
+mano» o `incompleto`. **Se il verificatore non risponde o il verdetto è illeggibile
 non inventare un `pass`**: la prova resta incompleta (punto 4).
 
 ### 4. Scegli lo scrittore (uno solo, sempre prima `--dry-run`)
@@ -225,16 +214,15 @@ sposta (decisione di Davide del 16/10/2026).
 
 | verdetto | comando | cosa fa |
 |---|---|---|
-| **ok** (nessun `ko`, ogni punto atteso ha la sua voce; i `non-verificabile` non bloccano) | `npm run -s card:in-revisione -- --card S<n> --esito <cartella>/esito.json [--dry-run]` | In Test → **Revisione**, commento «Claudio · ciclo» a tre gruppi: verificato dal browser, verificato sul codice (verdetto, commit di merge, controlli), da provare a mano (solo `[Campo]`, `[Azione]` e punti non verificabili, col motivo) |
+| **ok** (nessun `ko`, ogni punto atteso ha la sua voce; i `non-verificabile` non bloccano) | `npm run -s card:in-revisione -- --card S<n> --esito <cartella>/esito.json [--dry-run]` | la card va in **Revisione**, commento «Claudio · ciclo» a tre gruppi: verificato dal browser, verificato sul codice (verdetto, commit di merge, controlli), da provare a mano (solo `[Campo]`, `[Azione]` e punti non verificabili, col motivo) |
 | **ko** (almeno un punto `ko`) | vedi punto 5 | issue di fix + rientro |
-| **incompleto** (punti senza voce nell'esito, o voci in più: esito da rifare) | `npm run -s card:prova-incompleta -- --card S<n> --esito <cartella>/esito.json [--dry-run]` | la card **resta in In Test**; un commento con il marcatore «Prova dal vivo del ciclo» elenca i punti non provati |
+| **incompleto** (punti senza voce nell'esito, o voci in più: esito da rifare) | `npm run -s card:prova-incompleta -- --card S<n> --esito <cartella>/esito.json [--dry-run]` | la card **resta dov'è**; un commento con il marcatore «Prova dal vivo del ciclo» elenca i punti non provati |
 
 Se scegli il comando sbagliato il codice rifiuta (con `ok` rimanda a
 `card:in-revisione`, con `ko` a `card:rientro-prova`): **non forzare**, non
 esiste `--force`.
 
-Dopo `card:in-revisione`: `npm run -s deps:schede` (CLAUDE.md di MaestroWeb:
-fa comparire l'avviso «questa dipende da un'altra non ancora in produzione»).
+Dopo `card:in-revisione`: `npm run -s deps:schede` (fa comparire l'avviso «questa dipende da un'altra non ancora in produzione»).
 
 **Poi, ogni volta, traduci (dalla 1.4.0, decisione di Davide del 03/11/2026).**
 Il commento di `card:in-revisione` è per noi: sigle AC, nomi di file, motivi
@@ -276,27 +264,18 @@ trovato:
    atteso), il riferimento alla PR che l'ha introdotto, e lo spec che lo
    riproduce. Un difetto = una issue; se i difetti sono più d'uno sulla stessa
    card, una issue sola con un AC per difetto.
-3. Se il difetto tocca migration, Edge Function, secret, cron, automation
-   engine, vendor, deploy o VPS: **non** mettere `ready`, metti
-   `needs-decision`. Il codice, comunque, fa il resto (vedi sotto).
-4. Se invece passa il perimetro e gli AC sono chiari: label `ready`.
+3. AC chiari e nessuna scelta aperta: label `ready`. Se invece serve una decisione
+   di Davide: `needs-decision`, senza `ready`.
 
 ```bash
 npm run -s card:rientro-prova -- --card S<n> --issue-fix <N> --esito <cartella>/esito.json --dry-run
 npm run -s card:rientro-prova -- --card S<n> --issue-fix <N> --esito <cartella>/esito.json
 ```
 
-Dove va la card lo decide il **codice** (`decidiRientro`), non tu:
-
-- sezione di partenza letta dai commenti firmati Claudio; se non si legge →
-  **Pronte supervisionate** (mai Pronte auto per ripiego);
-- **Pronte auto** solo se la partenza era auto **e** la fix è nel perimetro del
-  ciclo **e** ha `ready`;
-- con `needs-decision` sulla fix o su una issue collegata: **I miei To Do**,
-  assegnata a Davide (#2471). Davide va avvisato in chat (punto 7).
-
-Il comando collega la fix alla card e scrive un commento firmato «Claudio ·
-ciclo».
+Dove va la card lo decide il **codice**: torna in **Pronte**; con `needs-decision`
+sulla fix o su una issue collegata va nei **To Do** di Davide, che va avvisato in
+chat (punto 7). Il comando collega la fix alla card, la aggancia come sotto-issue e
+scrive un commento firmato «Claudio · ciclo».
 
 ### 6. Fine del giro (sempre, anche dopo uno stop)
 
@@ -320,8 +299,8 @@ ripetersi della stessa card in errore lo vede `npm run -s ciclo:log`.
 
 ## Perché non rifà la stessa card (AC7)
 
-Una card già provata e rimasta in In Test **non rientra in coda** finché non
-c'è una **novità**: un commento nuovo di una persona (o un nuovo `card:in-test`),
+Una card già provata e non ancora in Revisione **non rientra in coda** finché non
+c'è una **novità**: un commento nuovo di una persona (o un nuovo «Cosa provare»),
 oppure una PR mergiata in beta che chiude una sua issue. I commenti di prova del
 ciclo non contano. Se le PR di beta non si leggono (errore o 300 PR), la card
 già provata resta fuori. Quindi non c'è modo che il ciclo ripeta all'infinito
@@ -330,8 +309,8 @@ una prova inconcludente: aspetta una persona o un nuovo commit.
 ## Divieti (non derogabili)
 
 - **Mai** `main`: né merge, né push, né PR con `--base main`.
-- **Mai** spostare una card in Approvate o BackLog; mai mettere `qa-approved`;
-  mai scrivere «Revisione» con altro che `card:in-revisione`.
+- **Mai** spostare una card in Fatte; mai scrivere «Revisione» con altro che
+  `card:in-revisione`.
 - **Mai** un punto `[Campo]` o `[Azione]` come `ok`: richiedono un impianto vero
   o una persona (e il codice lo declassa comunque).
 - **Mai** un `[Codice]` come `ok` senza il verdetto di un verificatore distinto e la
@@ -357,14 +336,12 @@ una prova inconcludente: aspetta una persona o un nuovo commit.
   spiegare): **fermati**, `--registra` con `errore`, rilascia il lock, scrivi il
   motivo nel commento della card e in chat. Non riprovare in loop.
 
-## Limiti della v1 (dal disegno di #2791)
+## Limiti
 
-- Un solo PC con l'interruttore acceso: il lock è un file locale, non c'è una
-  presa nel DB (come lo sviluppo prima di #2712).
+- Un solo PC con l'interruttore acceso: il lock è un file locale.
 - Installatore, tecnico e azienda base non hanno un conto di prova (#2850): i
   punti che li richiedono restano `non-verificabili`, da provare a mano in
   Revisione. Un conto proprietario che non ha accettato l'accordo utente resta
   fermo sull'`AgreementGate` (accettare è una scrittura bloccata):
   non-verificabile.
-- L'accensione dell'interruttore è di **Davide**, dopo **almeno 3 giri**
-  osservati con lui presente (AC11).
+- L'interruttore lo accende solo **Davide**.

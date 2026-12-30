@@ -8,12 +8,12 @@ description: >
   «da dove ripartire»), chiude ciò che è rimasto a metà e lascia a Davide cinque righe
   per ripartire. Trigger: /chiusura, «chiudiamo», «chiusura sessione»,
   «aggiorna retrospettiva e memoria».
-version: 2.1.0
+version: 2.2.0
 ---
 
 # Skill: chiusura-sessione
 
-> Riferimento flusso: `FLUSSO.md` — punto 7 (ogni sessione finisce così)
+> Riferimento flusso: `FLUSSO.md`, «Cosa non cambia» (ogni sessione finisce così)
 
 ## Perché
 
@@ -68,12 +68,12 @@ Template, tutto obbligatorio, righe vuote dove non c'è niente:
 ## <YYYY-MM-DD> — <titolo di una riga>
 
 **In produzione:** #… (cosa cambia per chi usa), …
-**In beta, aspetta:** #… (chi: Ascanio card S… / Davide /approva / noi)
+**In beta, aspetta:** #… (chi: Ascanio card S… / Davide `/promuovi` / noi)
 **Aperto:** #… — e cosa lo sblocca
 
 **Ha funzionato:** 2-4 righe, con i numeri (tentativi del loop, tempi, AC)
 **Non ha funzionato → regola nuova:** una riga per ogni regola, con l'incidente
-  che l'ha generata e dove è scritta (FLUSSO.md punto N / skill X / memoria Y)
+  che l'ha generata e dove è scritta (FLUSSO.md sezione X / skill Y / memoria Z)
 **Decisioni di Davide:** una riga ciascuna, testuali quando possibile
 **Errori miei:** cosa ho sbagliato e come si evita (senza autoflagellazione)
 **Numeri:** issue in prod / in beta, loop, tentativi medi, incidenti
@@ -136,7 +136,7 @@ Controlla di NON salvare ciò che è già nel repo (CLAUDE.md, docs, git log).
 ### 4. Chiudi ciò che è rimasto a metà
 
 ```bash
-git worktree list          # worktree residui → git worktree remove --force
+git worktree list          # residui: su MaestroWeb `npm run worktree:remove -- <percorso>`, altrove `git worktree remove`
 git status --short         # working copy sporca?
 git branch --show-current  # torna su beta / master
 ```
@@ -145,10 +145,9 @@ Agenti e workflow in background: fermali se non servono più. Schede Chrome
 aperte dalla sessione: chiudile. Card di Ascanio: ogni card toccata oggi è
 nella sezione giusta con `review_notes` aggiornate?
 
-**⛔ Le card ferme — non solo quelle toccate oggi** (FLUSSO.md → «Le card
-non si dimenticano», #2277). Controllare solo le card toccate in sessione
+**⛔ Le card ferme — non solo quelle toccate oggi** (#2277). Controllare solo le card toccate in sessione
 non basta: quelle dimenticate sono per definizione quelle che **nessuno ha
-toccato**. Il 21/09/2026 in «In Lavorazione» ce n'erano 38.
+toccato**. Il 21/09/2026 ce n'erano 38.
 
 ```bash
 npm run audit:card-ferme   # MaestroWeb — esce 1 se trova card dimenticate
@@ -158,16 +157,12 @@ Per ogni card segnalata, decidi adesso — non «alla prossima»:
 
 | la card… | va in |
 |---|---|
-| ha tutte le issue chiuse e il lavoro è provato | **Revisione**, con cosa provare |
+| ha il lavoro in beta e nessuno l'ha provato | un giro di `ciclo-prova` su quella card |
+| ha il lavoro in beta, provato | **Revisione**, con «Cosa provare, in parole semplici» |
 | ha una issue chiusa `NOT_PLANNED` | commento che **spiega ad Ascanio** perché, poi dove serve |
-| aspetta una risposta, decisione o azione di una persona (Ascanio **o Davide**) | nei **To Do di quella persona** (`assigned_to`), mai in «Idee», «Pronte» o «In Lavorazione» |
-| non ha issue e nessuno ci lavora | **To Do** di chi deve decidere, o **Parcheggiate** col motivo — mai di nuovo in «Idee» («Idee» = mai toccata, decisione di Davide del 29/09/2026, MaestroWeb #2471) |
-| è già risolta | **BackLog** + `status: done`, con una riga che dica cosa è successo |
-
-Finché #2277 non è in produzione, il controllo si fa a mano: tutte le card
-con `stage=lavorazione`, e per ciascuna lo stato delle issue collegate in
-`qa_task_issues`. L'età si legge dall'ultimo commento, **non** da
-`updated_at`, che `deps:schede` aggiorna ogni notte.
+| aspetta una risposta, decisione o azione di una persona (Ascanio **o Davide**) | nei **To Do di quella persona** (`assigned_to`), mai in «Idee», «Pronte» o «In corso» |
+| non ha issue e nessuno ci lavora | **To Do** di chi deve decidere, o **Archivio** col motivo — mai di nuovo in «Idee» («Idee» = mai toccata, decisione di Davide del 29/09/2026, MaestroWeb #2471) |
+| è già risolta e approvata | **Fatte**, con una riga che dica cosa è successo |
 
 ### 5. Commit e push della retrospettiva
 
@@ -183,7 +178,7 @@ git push origin <branch>      # master è protetto: se serve, PR
 Il messaggio finale ha esattamente questa forma, senza altro:
 
 1. cosa è andato in produzione oggi
-2. cosa aspetta lui (con il comando: `/approva #N`, un secret, una decisione)
+2. cosa aspetta lui (con il comando: `/promuovi`, un secret, una decisione)
 3. cosa aspetta Ascanio (card S…)
 4. cosa riprendo io domani per primo
 5. il rischio aperto, se c'è

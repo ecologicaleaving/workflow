@@ -1,12 +1,13 @@
 ---
 name: aggiorna-pc
-version: 1.1.0
+version: 1.2.0
 description: >
   Allinea questo PC in un colpo solo, a ciclo spento: repo `workflow` (master) con
   `sync.ps1`, `claude-config-maestro` con `sync.ps1`, radice MaestroWeb su `beta`
-  con `npm run setup` se il lockfile è cambiato; poi verifica con
-  `npm run -s ciclo:sviluppo -- --json`. Lo lancia una PERSONA con una frase, mai il
-  ciclo. Fail-closed: al primo problema si ferma e lo dice, senza forzare nulla.
+  con `npm run setup` se il lockfile è cambiato; poi verifica che i tre repo siano
+  alla punta e che la coda si legga (`npm run -s coda:pronte -- --json`). Lo lancia
+  una PERSONA con una frase, mai il ciclo. Fail-closed:
+  al primo problema si ferma e lo dice, senza forzare nulla.
   Trigger: «aggiorna il PC», «/aggiorna-pc», «allinea il PC», «aggiorna tutto».
 ---
 
@@ -17,18 +18,16 @@ description: >
 
 ## Perché
 
-Dopo #2848 il ciclo autonomo, a ogni giro, controlla che radice, repo `workflow` e
-skill siano allineati, e **si ferma** se non lo sono: non sincronizza da solo (decisione
-di Davide, 14/10/2026). Rimettere in linea un PC richiede tre passi su tre cartelle,
-nell'ordine giusto. Questa skill li fa **per conto di una persona che l'ha chiesto**:
-non contraddice #2848, perché a lanciarla è una persona, a ciclo spento.
+Rimettere in linea un PC richiede tre passi su tre cartelle, nell'ordine giusto. Nessun
+ciclo sincronizza un PC da solo (decisione di Davide, 14/10/2026): questa skill lo fa
+**per conto di una persona che l'ha chiesto**, a ciclo spento.
 
 ## Prima di toccare qualunque cosa
 
-1. **Il ciclo deve essere spento.** Leggi `~/.claude/ciclo-autonomo.json` (solo le
-   chiavi `sviluppo`, `prova`, `triage`: mai altro). Se `sviluppo` o `prova` è `true`,
-   **fermati**: «Il ciclo è acceso su questo PC: spegnilo tu (`"sviluppo": false`), poi
-   rilancia». Non lo spegni tu, non lo modifichi.
+1. **Il ciclo di prova deve essere spento.** Leggi `~/.claude/ciclo-autonomo.json` (solo
+   la chiave `prova`: mai altro). Se è `true`, **fermati**: «Il ciclo di prova è acceso su
+   questo PC: spegnilo tu (`"prova": false`), poi rilancia». Non lo spegni tu, non lo
+   modifichi.
 2. **Nessun valore dei secret.** Non leggere, non stampare, non copiare valori di
    `.env.local` o di altri file di credenziali: se ti serve sapere se esiste, elenchi
    solo i nomi.
@@ -123,17 +122,23 @@ bloccano.
 ## Verifica finale
 
 ```powershell
-cd $env:USERPROFILE\Documents\00-Progetti\MaestroWeb
-npm run -s ciclo:sviluppo -- --json
+$base = "$env:USERPROFILE\Documents\00-Progetti"
+git -C "$base\workflow" rev-list --left-right --count origin/master...HEAD              # 0 0
+git -C "$base\claude-config-maestro" rev-list --left-right --count origin/main...HEAD   # 0 0
+git -C "$base\MaestroWeb" rev-list --left-right --count origin/beta...HEAD              # 0 0
+powershell -ExecutionPolicy Bypass -File "$base\workflow\scripts\sync.ps1"              # «gia allineato»
+cd "$base\MaestroWeb"
+npm run -s coda:pronte -- --json      # sola lettura
 ```
 
-- `{"ciclo":"spento"}` o una coda JSON senza `errore` → «PC allineato».
-- `{"errore":"allineamento: …"}` → riporta quella riga così com'è e dì cosa manca; non
-  provare a correggere oltre i tre passi.
+- Tre volte `0 0`, `sync.ps1` che risponde «gia allineato» e una coda senza `errore` →
+  «PC allineato». L'ultimo comando prova che dipendenze, credenziali e `gh` funzionano;
+  una coda vuota va bene.
+- `{"errore": …}` o exit 1 → riporta il messaggio così com'è e di' cosa manca; non provare
+  a correggere oltre i tre passi.
 
 Chiudi con **una riga** sul risultato (allineato, oppure fermato al passo N per il
-motivo M). Non accendi nessun interruttore: `{"sviluppo": true}` e `{"prova": true}`
-restano di una persona.
+motivo M). Non accendi nessun interruttore: `{"prova": true}` resta di una persona.
 
 ## La prima volta (bootstrap)
 
@@ -170,5 +175,5 @@ versioni future della skill si aggiornano con lo stesso `sync.ps1`.
 - Non applica migration, non deploya, non tocca Supabase, la VPS o i secret.
 - Non risolve conflitti, non cambia ramo, non butta via modifiche locali: se serve, lo
   fa una persona.
-- Non confronta il contenuto delle skill, solo ciò che fa già il controllo di
-  allineamento (#2848).
+- Non aggiorna la VPS: lì la skill `ciclo-triage` si copia a parte
+  (`docs/triage-vps.md` di MaestroWeb).
