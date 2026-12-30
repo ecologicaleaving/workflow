@@ -17,7 +17,20 @@ Unica fonte del flusso di lavoro, per tutti i progetti 8020. Deciso da Davide il
 
 Planner, developer e verificatore sono sempre tre agenti distinti. Planner e verificatore possono lanciare ricognitori di **sola lettura**: al massimo 3 ciascuno, un solo livello, mai suite di test. Il developer no.
 
-La squadra di sviluppo è una sola e lavora con Davide presente. Restano automatici il triage delle card e il ciclo di prova (MW).
+Restano automatici il triage delle card e il ciclo di prova (MW).
+
+## Più macchine e più squadre
+
+Le squadre possono essere più d'una, anche su macchine diverse. Il dettaglio è in [`STANDARD-SQUADRE.md`](STANDARD-SQUADRE.md).
+
+**«Dobbiamo automatizzare il più possibile senza rischiare»** (Davide, 30/12/2026). Le squadre lavorano anche senza Davide presente, dalla issue con `ready` fino al merge in `beta` a CI verde. Si fermano e aspettano lui, senza eccezioni, per: migration, secret, VPS, scritture sui dati di produzione, pubblicazioni di Lead, scelte di prodotto o di aspetto, un cancello che chiede «lo decide una persona», `/promuovi`, e prima del merge in `beta` di una PR che tocca una Edge Function «hardware» nel manifesto o il codice che importa (MW). Le altre Edge Function entrano a CI verde. Nel dubbio se una cosa è rischiosa, è rischiosa: ci si ferma su quella e si prosegue col resto.
+
+- **Una sessione fa da Orchestratore e non implementa.** Manda i lanci, sposta le card e porta a Davide le domande, una alla volta. Le sessioni le apre Davide.
+- **Ogni macchina ha un clone pulito dedicato.** Le squadre non leggono `.env.local`. Le prove dal vivo le fa una sessione dedicata, riallineata a `origin/beta` prima di ogni giro.
+- **Per squadra:** una card o un'epica, un ramo, una PR che copre tutte le issue della card.
+- **Documenti comuni:** una PR di prodotto non aggiunge righe a `CLAUDE.md` né ai documenti condivisi, e non committa schermate.
+- **Orari delle migration:** li assegna l'Orchestratore, da un registro unico. Chi scrive in produzione glielo dichiara.
+- **Risorse:** il tetto di memoria per macchina lo decide Davide. Sotto 6 GB liberi non si lancia, sotto 4 si avvisa. Al massimo due lavori pesanti insieme per macchina.
 
 ## Dalla card alla PR
 
@@ -31,7 +44,7 @@ La squadra di sviluppo è una sola e lavora con Davide presente. Restano automat
 
 **Solo i test necessari.** Un AC non genera per forza un file di test, e un AC `[UI]` non chiede per forza il test del componente. Un test che legge il testo dei sorgenti si scrive solo per un vincolo non derogabile.
 
-**Regole del progetto.** `CLAUDE.md` sta sotto i 15 KB; le note di una PR vanno in `docs/<area>.md`. Una PR che tocca `CLAUDE.md` ha nel corpo la riga `Modifica alle regole: <motivo>`.
+**Regole del progetto.** `CLAUDE.md` sta sotto i 15 KB; le note di una PR vanno in un file per argomento o nel corpo della PR. Una PR che tocca `CLAUDE.md` ha nel corpo la riga `Modifica alle regole: <motivo>`.
 
 **Lavoro non finito.** Arriva in produzione con il resto, quindi si spegne con l'interruttore unico, `src/lib/funzioni-in-prova.ts` (MW), o si toglie da beta prima della promozione.
 
@@ -56,7 +69,7 @@ Se `pr:sovrapposizione` esce con 0 si integra senza riallineare il ramo. Con 1 s
 
 ## Migration
 
-- File nuovi, additivi e rieseguibili, con l'orario assegnato da uno script. «Migrations da zero» dev'essere verde.
+- File nuovi, additivi e rieseguibili, con l'orario assegnato dall'Orchestratore. «Migrations da zero» dev'essere verde.
 - **Un solo ok di Davide per tutte le migration di una card:** un messaggio con cosa fa ognuna.
 - Con l'ok, Claudio le applica in ordine, rilegge il risultato e lancia `npm run gen:types`; i tipi vanno nello stesso push.
 - **DROP, rinomine, cron e secret:** uno per volta, e li fa Davide.
@@ -72,7 +85,7 @@ La Revisione è il controllo di chi prova, non un cancello per ogni issue.
 
 ## Promozione
 
-`/promuovi` porta in produzione **tutta beta, sempre**. È l'unica parola di Davide: in `beta` si entra a CI verde senza chiedere, e `/approva` è ritirata.
+`/promuovi` porta in produzione **tutta beta, sempre**. È l'unica parola di Davide: in `beta` si entra a CI verde senza chiedere, salvo le fermate di «Più macchine e più squadre», e `/approva` è ritirata.
 
 1. PR da `beta` verso `main` con issue, migration, secret nuovi (solo i nomi), funzioni ancora spente e come tornare indietro.
 2. CI verde, merge `--merge`, deploy, smoke test.
