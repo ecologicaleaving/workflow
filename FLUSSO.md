@@ -85,7 +85,7 @@ La Revisione è il controllo di chi prova, non un cancello per ogni issue.
 
 ## Promozione
 
-`/promuovi` porta in produzione **tutta beta, sempre**. È l'unica parola di Davide: in `beta` si entra a CI verde senza chiedere, e `/approva` è ritirata.
+`/promuovi` porta in produzione **tutta beta, sempre**. È l'unica parola di Davide: in `beta` si entra a CI verde senza chiedere, salvo le fermate di «Più macchine e più squadre», e `/approva` è ritirata.
 
 1. PR da `beta` verso `main` con issue, migration, secret nuovi (solo i nomi), funzioni ancora spente e come tornare indietro.
 2. CI verde, merge `--merge`, deploy, smoke test.
