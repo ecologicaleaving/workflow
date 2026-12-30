@@ -215,9 +215,9 @@ Cosa ti aspettavi succedesse?
 
 ```
 Ho proposto questi AC:
-- [ ] AC 1
-- [ ] AC 2
-- [ ] AC 3
+- [ ] [UI] AC1 — ...
+- [ ] [UI] AC2 — ...
+- [ ] [Codice] AC3 — ...
 
 Vanno bene?
 1. Sì, esatti così
@@ -323,9 +323,9 @@ gh issue create \
 <cosa succede invece>
 
 ## Acceptance Criteria
-- [ ] <AC 1 — concreto e verificabile>
-- [ ] <AC 2>
-- [ ] <AC 3 se applicabile>
+- [ ] [UI] AC1 — <concreto e verificabile>
+- [ ] [UI] AC2 — <...>
+- [ ] [Codice] AC3 — <se applicabile>
 
 ## Edge case
 - <edge case 1>
@@ -357,9 +357,9 @@ gh issue create \
 <come deve funzionare la nuova funzionalità — flusso utente passo-passo>
 
 ## Acceptance Criteria
-- [ ] <AC 1 — comportamento principale>
-- [ ] <AC 2 — caso secondario>
-- [ ] <AC 3 — edge case gestito>
+- [ ] [UI] AC1 — <comportamento principale>
+- [ ] [UI] AC2 — <caso secondario>
+- [ ] [Codice] AC3 — <edge case gestito>
 
 ## Edge case
 - <edge case 1>
@@ -393,8 +393,8 @@ gh issue create \
 <comportamento desiderato dopo il miglioramento>
 
 ## Acceptance Criteria
-- [ ] <AC 1>
-- [ ] <AC 2 se applicabile>
+- [ ] [UI] AC1 — <...>
+- [ ] [Codice] AC2 — <se applicabile>
 
 ## Edge case
 - <edge case 1>
@@ -445,7 +445,7 @@ gh project item-add 2 \
 - **3 opzioni quando possibile** — Ascanio sceglie più velocemente, e tu inferisci dal contesto le opzioni giuste
 - **Riformula e conferma** — dopo ogni risposta libera, riformula in 1 frase e chiedi conferma prima di andare avanti
 - **Non inventare** — se manca un'informazione e Ascanio non sa, scrivi esplicitamente "Da definire in fase di validazione tecnica"
-- **AC obbligatori** — minimo 1 AC concreto e verificabile per ogni issue
+- **AC obbligatori** — minimo 1 AC concreto e verificabile per ogni issue, numerato `AC<n>` e col suo tag: `[UI]`, `[Codice]`, `[Campo]` o `[Azione]` (nei modelli il tag è un esempio: scegli quello giusto)
 - **Titolo sintetico** — max 60 caratteri, descrive il problema in modo chiaro
 - **Niente codice** — Ascanio segnala, il team risolve
 - **Una issue per problema** — non raggruppare più bug nello stesso ticket

@@ -18,8 +18,8 @@ e merge (`feature/issue-N-slug` → `beta` → `main`) è in `FLUSSO.md`.
 
 Su MaestroWeb `npm run prima-del-push`: tipi, test collegati ai file cambiati,
 controlli fissi. Negli altri repo `npm run lint`, `npx tsc --noEmit` e i test
-collegati. La suite completa la fa la CI. Le correzioni si raccolgono in un push
-solo.
+collegati. La suite completa la fa la CI della PR; quando `CI_TEST_COLLEGATI` sarà
+accesa (MaestroWeb), di notte e su main. Le correzioni si raccolgono in un push solo.
 
 Un test **saltato non è un verde**: di' quanti sono. Se un check è impossibile in
 locale, di' quale e perché, invece di lasciarlo in silenzio alla CI.
@@ -34,8 +34,11 @@ commit: da lì si leggono le issue della promozione, le card e i punti da provar
 Su MaestroWeb la CI segnala ogni commit entrato in `beta` senza PR.
 
 - La PR può nascere in bozza; diventa pronta quando la verifica è verde.
-- Una PR che tocca `CLAUDE.md` ha nel body la riga `Modifica alle regole: <motivo>`;
-  le note di una PR vanno in `docs/<area>.md`.
+- Una PR di prodotto **non aggiunge righe** a `CLAUDE.md` né a un documento condiviso come
+  `docs/ci.md`: le note vanno in un file per argomento o nel body della PR.
+- Una PR che cambia le regole in `CLAUDE.md` ha nel body la riga
+  `Modifica alle regole: <motivo>`.
+- Le schermate di verifica non si committano.
 
 ---
 
