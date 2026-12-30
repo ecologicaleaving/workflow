@@ -6,8 +6,8 @@ description: >
   `sync.ps1`, `claude-config-maestro` con `sync.ps1`, radice MaestroWeb su `beta`
   con `npm run setup` se il lockfile è cambiato; poi verifica che i tre repo siano
   alla punta e che la coda si legga (`npm run -s coda:pronte -- --json`). Lo lancia
-  una PERSONA con una frase, mai il ciclo. Fail-closed
-: al primo problema si ferma e lo dice, senza forzare nulla.
+  una PERSONA con una frase, mai il ciclo. Fail-closed:
+  al primo problema si ferma e lo dice, senza forzare nulla.
   Trigger: «aggiorna il PC», «/aggiorna-pc», «allinea il PC», «aggiorna tutto».
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: miei-todo
-description: Rassegna guidata dei To Do di Davide sul pannello di MaestroWeb — UNA card alla volta: cosa chiede, perché aspetta lui, le opzioni verificate con pro e contro e la raccomandazione; Davide sceglie, Claudio registra la decisione (commento, issue, label, spostamento della card) e passa alla successiva. Trigger: «/miei-todo», «passiamo i miei todo», «rassegna dei todo», «spiegami i miei todo».
+description: "Rassegna guidata dei To Do di Davide sul pannello di MaestroWeb — UNA card alla volta: cosa chiede, perché aspetta lui, le opzioni verificate con pro e contro e la raccomandazione; Davide sceglie, Claudio registra la decisione (commento, issue, label, spostamento della card) e passa alla successiva. Trigger: «/miei-todo», «passiamo i miei todo», «rassegna dei todo», «spiegami i miei todo»."
 version: 1.1.0
 ---
 

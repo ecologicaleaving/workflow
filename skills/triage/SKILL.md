@@ -217,8 +217,7 @@ gh issue comment <N> --repo ecologicaleaving/<repo> --body "🔴 Blocked: dipend
 > | `80-20Solutions` | TunedIn | `3` | `PVT_kwDODt_H1s4BhfqB` |
 >
 > Per un board non in tabella non cercare gli ID a mano: recuperali via GraphQL
-> (`issue.projectItems`). E un repo
- senza board non
+> (`issue.projectItems`). E un repo senza board non
 > blocca il triage — segnalalo e prosegui.
 
 ---
