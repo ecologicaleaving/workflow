@@ -146,5 +146,5 @@ emergere solo nella CI della PR o nella prova su beta.
 
 - Mai `main`, mai merge senza CI verde, mai migration senza l'ok di Davide.
 - Mai un secondo ramo o una seconda PR per la stessa epica.
-- Mai `Closes` dell'epica, salvo nella PR che contiene l'ultima parte e solo se tutte le
-  altre parti sono già chiuse da PR in beta.
+- Mai `Closes` dell'epica, salvo nella PR che contiene l'ultima parte, e solo se tutte le
+  altre parti sono già in beta o chiuse da questa stessa PR.

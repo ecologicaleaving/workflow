@@ -151,12 +151,13 @@ skill `ciclo-epica`): ogni AC deve essere
 - **verificabile leggendo diff, risposta API o screenshot** — niente giudizio soggettivo
   ("interfaccia più chiara" ❌ → "il bottone è raggiungibile senza scroll su 1280×800" ✅)
 - **esaustivo sugli edge case** raccolti allo Step 1 punto 2
-- **formattato come riga checkbox markdown**: `- [ ] **[UI]** testo` / `- [ ] **[Codice]** testo`
-  — **MAI lista numerata** (`1. **[UI]** testo`). `parseAcceptanceCriteria` in
+- **formattato come riga checkbox markdown**: `- [ ] [UI] AC1 — testo` / `- [ ] [Codice] AC2 — testo`
+  — **MAI lista numerata** (`1. [UI] testo`). `parseAcceptanceCriteria` in
   `src/lib/qa-checklist.ts` riconosce SOLO righe che iniziano con `- [ ]`/`* [ ]`; una
   lista numerata produce zero AC estratti e `/qa` non mostra nulla per quella issue
   (bug reale trovato il 22/07/2026 su #1462/#1463/#1466, scritte come lista numerata
   al primo giro e dovute essere corrette a mano dopo la validazione)
+- **numerato** `AC<n>`, in ordine da 1 e senza ripetizioni nella stessa issue
 - **etichettato con il tipo**: `[UI]`, `[Codice]`, `[Campo]` o `[Azione]` (vedi sotto) —
   obbligatorio, un AC senza tag fallisce la critica a prescindere dal resto
 
