@@ -29,6 +29,14 @@ gh pr merge <PR> --repo ecologicaleaving/<repo> --merge
 ```
 
 - **Lucchetto occupato** (exit 3): `prendi --pr <n> --attendi <minuti>`.
+- **Nessun file in comune** con ciò che è entrato dopo (`pr:sovrapposizione` esce 0): si
+  integra senza riallineare.
+- **File in comune** (esce 1): `gh pr update-branch <PR>`, si rilascia subito il
+  lucchetto, si aspetta la CI nuova. A CI verde si riprende il lucchetto e si ripete il
+  controllo. Mai tenere il lucchetto durante la CI. Se invece il motivo è l'orario doppio
+  di una migration, l'orario nuovo lo assegna l'Orchestratore.
+- **Giri di CI superati:** se un push più nuovo ha già fatto partire un altro giro sulla
+  stessa PR, quello vecchio si annulla (`gh run cancel <id>`) per liberare i runner.
 - **Conflitto fra due PR:** lo risolve il developer che ha scritto il ramo, con
   `git merge origin/beta`, tenendo il lavoro di entrambe. Mai alla cieca.
 - **Beta rossa:** nessuno integra, tranne la riparazione. `merge:lucchetto --
@@ -39,7 +47,8 @@ gh pr merge <PR> --repo ecologicaleaving/<repo> --merge
 ## 2. Migration (prima della prova dal vivo)
 
 Un solo ok di Davide per tutte quelle della card. DROP, rinomine, cron e secret
-uno per volta, e li fa lui. Su MaestroWeb, dal worktree del ramo:
+uno per volta, e li fa lui. `migration:applica` lo lancia l'Orchestratore o la sessione
+che ha le credenziali, mai una squadra. Su MaestroWeb, dal worktree del ramo:
 
 ```bash
 npm run -s migration:riepilogo -- --ramo <ramo>      # il messaggio per Davide
