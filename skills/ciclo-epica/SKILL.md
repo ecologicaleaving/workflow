@@ -45,14 +45,21 @@ Exit 1 = coda non leggibile: ci si ferma, non si sceglie a mano.
    non essere mai chiamato dal percorso vero.
 2. La card dell'epica in «In corso»: `npm run -s card:in-lavorazione -- --card S<n> --issue <prima parte>`
    (uscita 3 = già presa: controlla chi ci lavora).
-3. L'orario delle migration non si sceglie a mano: scrivi nella nota che il file
-   si crea con `npm run -s migration:nuova -- <nome>`.
+3. L'orario delle migration lo assegna l'Orchestratore, dal registro unico: scrivilo
+   nella nota. Il file si crea con `npm run -s migration:nuova -- <nome>`; lo strumento
+   propone un orario suo, quindi se è diverso si rinomina il file con quello assegnato.
 4. La riga `Prova sul campo prima di proseguire` va nel corpo della parte
    DOPO la quale serve la prova (decisione A di Davide): lì il ciclo apre la PR
    e si ferma. Senza la riga, una PR sola alla fine.
 5. **Parti piccole** (decisione di Davide del 28/12/2026): al massimo 6 AC [UI] e
    [Codice] per parte. Oltre, si divide la issue prima di partire; il ciclo si ferma
    con `parte-troppo-grande` (`partiGrandi: true` solo se dividere non ha senso).
+6. **Tutte le issue della card.** Elenca le issue collegate alla card e controlla che il
+   giro le copra tutte. Si ricontrolla prima di aprire la PR: `Closes` solo per ciò che
+   la PR contiene davvero.
+7. **Macchina e credenziali** (`STANDARD-SQUADRE.md`): la squadra non legge `.env.local`,
+   le schermate si fanno con dati finti. Al massimo due lavori pesanti insieme per
+   macchina (build, tipi, test larghi, Playwright), col file di turno.
 
 ## Il lancio
 
@@ -78,14 +85,15 @@ sul ramo: si rigiudica prima di riscriverla) e `da_fare`.
 - Si ferma prima di una parte senza `ready`, con `needs-decision` o con una
   dipendenza non fatta.
 - Piano, codice, verifica; al massimo **2 tentativi**, poi l'epica si ferma lì e il
-  difetto rimasto lo chiude Claudio a mano (vedi sotto).
+  difetto rimasto lo corregge la sessione della squadra (vedi sotto).
 - **Il primo giro giudica tutto, il secondo solo ciò che serve**: gli AC rossi e quelli
   toccati dalla correzione. Gli altri tengono il giudizio di prima. Un AC rosso non
   rigiudicato resta rosso: lo calcola lo script, non il modello.
 - **Ogni controllo una volta sola**: tsc, lint e test collegati li lancia chi scrive e ne
   riporta i numeri; chi verifica legge il codice e prova solo ciò che lo insospettisce.
-  La suite completa la fa solo la CI della PR; prima della PR girano i soli test che
-  leggono l'intero repo (censimenti, perimetro, fonti dei valori).
+  La suite completa la fa la CI della PR; quando `CI_TEST_COLLEGATI` sarà accesa, di
+  notte e su main. Prima della PR girano i soli test che leggono l'intero repo
+  (censimenti, perimetro, fonti dei valori, `manifesto-funzioni.test.ts`).
 - **Schermate una volta sola**, a fine epica, prima della PR.
 - Se la parte aggiunge una migration: `gh workflow run migrations-da-zero.yml
   --ref <ramo>` (serve #4326 in `main`; finché manca, l'esito è
@@ -103,21 +111,23 @@ Con una PR aperta:
    messaggio per Davide. **Un solo ok** copre la card; le voci «ok a parte» ne
    vogliono uno ciascuna e le applica lui. Prima leggi le funzioni vive che
    ridefiniscono e confrontale.
-2. `npm run -s migration:applica -- --ramo <ramo> --ok "<dove e quando ha detto sì>"`
-   le applica in ordine e rigenera i tipi, che vanno nello stesso push. Poi
+2. Dopo l'ok, l'Orchestratore o la sessione che ha le credenziali lancia
+   `npm run -s migration:applica -- --ramo <ramo> --ok "<dove e quando ha detto sì>"`.
+   Mai una squadra. Il comando le applica in ordine e rigenera i tipi, che vanno nello stesso push. Poi
    `audit:rls` e gli audit che la PR nomina.
 3. Verdetto del verificatore sulla PR, se ne hai il file: una volta per parte,
    `npm run -s verdetto:salva -- --pr <n> --verdetto <file.json> --issue <parte>`.
 4. CI verde, merge, prova dal vivo e Revisione: skill `beta-release`. Il
    lucchetto si tiene solo per l'integrazione, mai durante la CI. Se `card:note`
-   risponde che la card è collegata solo all'epica, riporta il messaggio: non
-   aggiungere da solo un `Closes` sull'epica.
+   risponde che la card è collegata solo all'epica, vale la regola nei
+   Divieti; se non si applica, riporta il messaggio all'Orchestratore.
 5. `prova-sul-campo`: dopo il merge fai la prova con Davide, poi rilancia il
    ciclo: riparte dalla parte successiva.
 
-`parte-rossa` e `schermate`: Claudio corregge a mano sul ramo i difetti elencati in
-`motivo`, con un test per ciascuno, poi rilancia con `giaVerificate` e l'elenco delle
-parti già buone, così non si rigiudicano. Non si rilancia il giro sperando che passi.
+`parte-rossa` e `schermate`: l'Orchestratore decide se e cosa correggere. Corregge la
+sessione della squadra, sul ramo: un developer Sonnet sistema i difetti elencati in
+`motivo`, un verificatore Opus distinto li giudica. Poi la squadra rilancia con
+`giaVerificate` e l'elenco delle parti già buone, così non si rigiudicano. Non si rilancia il giro sperando che passi.
 
 **Un agente che cade non è un AC rosso.** Se muore il Workflow il lavoro è salvo sul
 ramo: si riprende con `Workflow({ scriptPath, resumeFromRunId })` o rilanciando.
@@ -136,4 +146,5 @@ emergere solo nella CI della PR o nella prova su beta.
 
 - Mai `main`, mai merge senza CI verde, mai migration senza l'ok di Davide.
 - Mai un secondo ramo o una seconda PR per la stessa epica.
-- Mai chiudere l'epica con `Closes`: solo le parti.
+- Mai `Closes` dell'epica, salvo nella PR che contiene l'ultima parte e solo se tutte le
+  altre parti sono già chiuse da PR in beta.
