@@ -2,7 +2,8 @@
 
 ## v3.0.0 (2026-12-30)
 
-Riscritta su `FLUSSO.md` del 29/12/2026. Assorbe la procedura di produzione della skill `approva`, ritirata: `/promuovi` porta in `main` tutta beta; unica eccezione il rilascio urgente. Via la promozione selettiva e il re-test aggregato a mano.
+Riscritta su `FLUSSO.md` del 29/12/2026. La produzione è della skill `promuovi`; qui resta il rilascio urgente. Via
+ la promozione selettiva e il re-test aggregato a mano.
 
 ## v2.1.0 (2026-10-13)
 

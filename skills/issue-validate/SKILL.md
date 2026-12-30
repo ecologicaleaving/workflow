@@ -19,7 +19,7 @@ version: 2.2.0
 
 Trasformare una issue Backlog leggera in una issue completa e pronta per la lavorazione.
 Fase interattiva con Davide → poi research + piano → resta in **Backlog**, pronta:
-il lavoro parte con `implementa #N` (skill `dev-loop`, o `ciclo-epica` per un'epica).
+il lavoro parte con `implementa #N` (skill `ciclo-epica`).
 
 ---
 
@@ -143,7 +143,7 @@ un secondo agente Opus 5.6 giudica — mai lo stesso agente si autovaluta. Numer
 **tier** scelto allo Step 0b.
 
 **Bar di qualità** (lo stesso usato in fase di implementazione — vedi anche
-skill `dev-loop`): ogni AC deve essere
+skill `ciclo-epica`): ogni AC deve essere
 
 - **atomico** — una "e" che unisce due comportamenti indipendenti va spezzata in due AC
 - **input concreto → output/comportamento osservabile**, mai un obiettivo generico

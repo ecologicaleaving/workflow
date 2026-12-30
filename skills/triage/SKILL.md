@@ -44,11 +44,10 @@ Output della skill:
 | Issue **già scritta bene** (AC, edge case, riferimenti) — serve solo verificare che sia pronta | **`triage`** |
 | **Ondata** di issue da smaltire in un colpo (es. batch di Ascanio) | **`triage`** |
 | Issue **scarna/grezza** da costruire con Davide (domande + research + piano) | `issue-validate` |
-| Serve il **piano tecnico** come commento prima di implementare | `issue-validate` / la fase Piano di `dev-loop` |
+| Serve il **piano tecnico** come commento prima di implementare | `issue-validate` / la fase Piano di `ciclo-epica` |
 
 `triage` **non** fa il piano tecnico. Le issue che passano il gate restano in Backlog,
-marcate `ready`; il research/piano avviene in fase di implementazione (`ciclo-epica` o
-`dev-loop`).
+marcate `ready`; il research/piano avviene in fase di implementazione (`ciclo-epica`).
 
 ---
 

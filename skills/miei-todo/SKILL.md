@@ -124,7 +124,7 @@ senza aprirle se lui non lo chiede.
   strada non verificata senza dirlo.
 - Mai scrivere codice, fare merge, applicare migration, toccare secret o VPS
   dentro questa skill: la decisione si registra, il lavoro parte col flusso
-  normale (`ciclo-epica` o `dev-loop`).
+  normale (`ciclo-epica`).
 - Mai spostare card di Ascanio né card in Revisione o Fatte.
 - Mai segreti in chat: se un'opzione richiede una chiave, si dice **dove** va
   messa, non la si chiede.

@@ -1,11 +1,10 @@
 ---
 name: beta-release
 description: >
-  Integrazione in beta e promozione in produzione. Beta: merge delle PR verdi
-  (col lucchetto su MaestroWeb), migration, prova dal vivo, card in Revisione.
-  Produzione: la procedura di /promuovi, che porta in main TUTTA beta, più il
-  rilascio urgente su ordine esplicito di Davide.
-  Trigger: /beta-release [repo], /promuovi.
+  Integrazione in beta: merge delle PR verdi (col lucchetto su MaestroWeb),
+  migration, prova dal vivo, card in Revisione. Copre anche il rilascio urgente
+  su ordine esplicito di Davide. La promozione di tutta beta è la skill
+  `promuovi`. Trigger: /beta-release [repo].
 version: 3.0.0
 ---
 
@@ -16,7 +15,7 @@ version: 3.0.0
 > esiste solo su MaestroWeb.
 
 `/beta-release` si ferma a beta provata. La produzione si tocca solo se Davide
-scrive `/promuovi`: è l'unica parola, e vale per tutta beta.
+scrive `/promuovi`: skill `promuovi`.
 
 ## 1. Merge in beta
 
@@ -70,38 +69,9 @@ promozione.
 Si fa subito dopo il merge, non «al prossimo giro». Alla fine avvisa Davide una
 volta sola: indirizzo, issue incluse, cosa resta da provare a mano.
 
-## 4. `/promuovi`: tutta beta in produzione
+## 4. Produzione
 
-**MaestroWeb.** Dettaglio, casi che fermano il comando e recuperi in
-`docs/promozione-in-produzione.md`.
-
-1. Radice allineata a beta, poi `npm run -s promuovi:prepara -- --dry-run`.
-   Leggi il corpo stampato: issue, migration, secret nuovi (solo i nomi),
-   funzioni ancora spente, versione. Se esce con 1 ci si ferma e si riporta il
-   motivo.
-2. `npm run -s promuovi:prepara`: apre la PR verso `main`, non la integra.
-3. CI verde. Registra le migration «già applicate, da registrare» e guarda quelle
-   «da controllare a mano».
-4. `gh pr merge <PR> --merge`, poi deploy e smoke fino alla fine.
-5. Le card approvate prendono da sole l'etichetta «in produzione». Leggi il
-   riepilogo del giro: ogni card approvata rimasta indietro ha un motivo scritto.
-
-**Altri repo.**
-
-```bash
-gh pr create --base main --head beta --title "release: …" --body-file <file>
-gh pr checks <PR> --watch && gh pr merge <PR> --merge
-./tests/curl-tests.sh      # se manca, si crea da templates/curl-tests.sh
-```
-
-Il corpo elenca issue (`Closes #N`), migration, secret nuovi, funzioni spente e
-come tornare indietro. Se il repo non ha `beta`, la PR va dal ramo di lavoro a
-`main`, sempre dopo `/promuovi`.
-
-**Per tutti.** Deploy fallito: `gh run view <id> --log-failed`, correzione e nuovo
-giro, al massimo 3 volte; poi si avvisa Davide. Alla fine controlla che le issue
-siano chiuse, sposta il Kanban GitHub su **Done** e conferma a Davide cosa è
-online. Env, secret e riavvii li elenca Claudio, li fa Davide.
+`/promuovi` di Davide → skill `promuovi`. Porta in produzione tutta beta.
 
 ## 5. Rilascio urgente
 
@@ -117,6 +87,4 @@ correzione, con la sua issue.
 ## Divieti
 
 - Mai `main` senza `/promuovi` (o l'ordine di rilascio urgente); mai `--squash`.
-- Mai scegliere quali issue di beta promuovere: il lavoro non finito si spegne con
-  l'interruttore o si toglie da beta **prima**.
 - Mai «Revisione» senza aver provato.

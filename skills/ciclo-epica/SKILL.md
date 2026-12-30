@@ -2,7 +2,8 @@
 name: ciclo-epica
 description: >
   Ciclo epica (MaestroWeb, decisione di Davide del 19/12/2026): con Davide
-  presente prende un'epica, riparte dal suo stato attuale e la porta fino a
+  presente prende un'epica (o una card con una sola issue, che conta come unica
+  parte), riparte dal suo stato attuale e la porta fino a
   beta su UN solo ramo. Per ogni parte pianifica (Opus 5.6), implementa
   (Sonnet 5.6) e verifica gli AC (Opus 5.6) con i soli test collegati; prova le
   migration con «Migrations da zero» sul ramo; apre UNA PR alla fine, oppure
@@ -15,9 +16,8 @@ version: 1.1.0
 
 # Skill: ciclo-epica
 
-> È il ciclo unico di sviluppo (`FLUSSO.md`, «Ruoli» e «Dalla card alla PR»).
-> Vuole un'epica con le parti agganciate: una card con una sola issue si lavora
-> con `dev-loop`.
+> È il ciclo unico di sviluppo (`FLUSSO.md`, «Ruoli» e «Dalla card alla PR»):
+> un'epica con le parti agganciate, oppure una issue sola, che è la sua unica parte.
 >
 > Nata dalla prova su Deye (#4293, 18-19/12/2026): tre parti su un ramo solo,
 > una CI invece di cinque. La prova ha mostrato tre buchi, chiusi qui: le
@@ -28,9 +28,10 @@ version: 1.1.0
 ## Chi lo avvia
 
 Solo Davide, presente. Le migration vogliono il suo ok, quindi il ciclo non è
-autonomo. Tetto dei dev-loop: conta come un dev-loop vivo (massimo 3).
+autonomo. Quante squadre girano insieme lo decide l'orchestratore in base alla memoria
+libera della macchina e ai runner di CI; vedi `FLUSSO.md`.
 
-## Quale epica
+## Quale card
 
 Se Davide non dice quale: `npm run -s coda:pronte` (sola lettura) dà la coda di
 «Pronte» nel suo ordine, con la prima issue lavorabile e il motivo di ogni scarto.
@@ -39,7 +40,9 @@ Exit 1 = coda non leggibile: ci si ferma, non si sceglie a mano.
 ## Prima del lancio (Claudio, a mano)
 
 1. `npm run issue:precheck N` su ogni parte ancora da fare: una rossa si
-   corregge prima, il ciclo si fermerebbe lì.
+   corregge prima, il ciclo si fermerebbe lì. Due trappole da sciogliere leggendo il
+   codice: un revert nella storia può essere stato reintrodotto; un modulo testato può
+   non essere mai chiamato dal percorso vero.
 2. La card dell'epica in «In corso»: `npm run -s card:in-lavorazione -- --card S<n> --issue <prima parte>`
    (uscita 3 = già presa: controlla chi ci lavora).
 3. L'orario delle migration non si sceglie a mano: scrivi nella nota che il file
@@ -50,15 +53,13 @@ Exit 1 = coda non leggibile: ci si ferma, non si sceglie a mano.
 5. **Parti piccole** (decisione di Davide del 28/12/2026): al massimo 6 AC [UI] e
    [Codice] per parte. Oltre, si divide la issue prima di partire; il ciclo si ferma
    con `parte-troppo-grande` (`partiGrandi: true` solo se dividere non ha senso).
-6. **Un solo ciclo alla volta su questo PC**: guarda `ListAgents` e la memoria libera;
-   se un'altra sessione ha un ciclo o una suite in corso, aspetta o chiedi a Davide.
 
 ## Il lancio
 
 ```
 Workflow({
   scriptPath: '~/.claude/workflows/maestro/ciclo-epica.js',
-  args: { repo: 'ecologicaleaving/maestroweb', epica: N,
+  args: { repo: 'ecologicaleaving/maestroweb', epica: N,   // l'epica, o la issue sola
           branch: 'feature/epica-N-<slug>',          // facoltativo
           sessione: '<link della sessione>',
           giaVerificate: [N, ...],                    // solo in ripresa: parti già verdi o chiuse a mano
@@ -117,6 +118,9 @@ Con una PR aperta:
 `parte-rossa` e `schermate`: Claudio corregge a mano sul ramo i difetti elencati in
 `motivo`, con un test per ciascuno, poi rilancia con `giaVerificate` e l'elenco delle
 parti già buone, così non si rigiudicano. Non si rilancia il giro sperando che passi.
+
+**Un agente che cade non è un AC rosso.** Se muore il Workflow il lavoro è salvo sul
+ramo: si riprende con `Workflow({ scriptPath, resumeFromRunId })` o rilanciando.
 
 Senza PR per altri motivi (`piano-bloccato`, ...): riporta a Davide il motivo e
 cosa serve per ripartire. Il lavoro resta sul ramo.
