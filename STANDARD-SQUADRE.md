@@ -6,8 +6,28 @@ Dettaglio della sezione «Più macchine e più squadre» di [`FLUSSO.md`](FLUSSO
 
 - **Una sessione fa da Orchestratore e non implementa.** Controlla il precheck, il limite di 6 AC per parte e le dipendenze. Sposta le card e manda i lanci alle squadre.
 - **Le domande per Davide passano dall'Orchestratore**, una alla volta. È lui che riporta la risposta alla squadra.
-- **Le squadre non si fermano ad aspettare Davide.**
 - **In ogni squadra tre agenti distinti:** planner Opus 5.6, developer Sonnet 5.6, verificatore Opus 5.6.
+
+## Cosa si fa senza Davide presente
+
+«Dobbiamo automatizzare il più possibile senza rischiare» (Davide, 30/12/2026).
+
+**Le squadre lavorano da sole su:** issue con `ready`, piano, codice, verifica, PR e merge in `beta` a CI verde.
+
+**Si fermano e aspettano Davide, senza eccezioni, per:**
+
+- migration;
+- secret;
+- VPS;
+- scritture sui dati di produzione;
+- pubblicazioni di Lead;
+- scelte di prodotto o di aspetto;
+- un cancello che chiede «lo decide una persona»;
+- `/promuovi`.
+
+**Nel dubbio se una cosa è rischiosa, è rischiosa.** Ci si ferma su quella e si prosegue col resto.
+
+Le sessioni le apre Davide.
 
 ## Come entra una macchina
 

@@ -21,9 +21,11 @@ Restano automatici il triage delle card e il ciclo di prova (MW).
 
 ## Più macchine e più squadre
 
-Le squadre possono essere più d'una, anche su macchine diverse, e lavorano con Davide presente. Il dettaglio è in [`STANDARD-SQUADRE.md`](STANDARD-SQUADRE.md).
+Le squadre possono essere più d'una, anche su macchine diverse. Il dettaglio è in [`STANDARD-SQUADRE.md`](STANDARD-SQUADRE.md).
 
-- **Una sessione fa da Orchestratore e non implementa.** Manda i lanci, sposta le card e porta a Davide le domande, una alla volta. Le squadre non si fermano ad aspettarlo.
+**«Dobbiamo automatizzare il più possibile senza rischiare»** (Davide, 30/12/2026). Le squadre lavorano anche senza Davide presente, dalla issue con `ready` fino al merge in `beta` a CI verde. Si fermano e aspettano lui, senza eccezioni, per: migration, secret, VPS, scritture sui dati di produzione, pubblicazioni di Lead, scelte di prodotto o di aspetto, un cancello che chiede «lo decide una persona», `/promuovi`. Nel dubbio se una cosa è rischiosa, è rischiosa: ci si ferma su quella e si prosegue col resto.
+
+- **Una sessione fa da Orchestratore e non implementa.** Manda i lanci, sposta le card e porta a Davide le domande, una alla volta. Le sessioni le apre Davide.
 - **Ogni macchina ha un clone pulito dedicato.** Le squadre non leggono `.env.local`. Le prove dal vivo le fa una sessione dedicata, riallineata a `origin/beta` prima di ogni giro.
 - **Per squadra:** una card o un'epica, un ramo, una PR che copre tutte le issue della card.
 - **Documenti comuni:** una PR di prodotto non aggiunge righe a `CLAUDE.md` né ai documenti condivisi, e non committa schermate.
