@@ -8,7 +8,7 @@ description: >
   mai integrare una PR «prepara» (migration, Edge Function non hardware: si ferma
   prima del merge e passa la card a «Da concludere»), mai Revisione. Si usa in una sessione Claude Code dedicata con `/loop`, distinta
   da quella del triage. Trigger: «/loop ciclo-sviluppo», «giro di sviluppo».
-version: 1.11.0
+version: 1.12.0
 ---
 
 # Skill: ciclo-sviluppo
@@ -48,7 +48,8 @@ npm run -s ciclo:sviluppo -- --json --lock
 | esito | cosa fai |
 |---|---|
 | lo script non esiste (`Missing script`) | #2304 non è ancora in `beta`: fine, `noop`. Non improvvisare la selezione a mano |
-| `{"errore":"allineamento: ..."}`, exit 1 | fine, `noop`, **nessun `--unlock`** (il lock non è stato preso). Riporta a Davide l'errore così com'è. **Non sincronizzare mai da solo**: né `git pull`, né `sync.ps1` (decisione di Davide, 14/10/2026, #2848) |
+| `{"errore":"allineamento: radice indietro ..."}`, exit 1 | `npm run -s ciclo:allinea-radice -- --json` (MaestroWeb #4024): porta la radice su `origin/beta` con un solo `git merge --ff-only`, e SOLO se è soltanto indietro, pulita, sul ramo `beta`, col `package-lock.json` invariato, `workflow` e skill allineati e nessun giro vivo (le condizioni le controlla il comando, non tu). Exit 0 → ripeti il punto 0 **una sola volta**. Exit 1 → fine, `noop`, nessun `--unlock`; riporta a Davide il motivo così com'è. Il comando va lanciato PRIMA di `--lock`, mai a giro avviato |
+| ogni altro `{"errore":"allineamento: ..."}`, exit 1 | fine, `noop`, **nessun `--unlock`** (il lock non è stato preso). Riporta a Davide l'errore così com'è. **Non sincronizzare mai da solo**: né `git pull`, né `sync.ps1`, né `ciclo:allinea-radice` fuori dalla riga sopra (decisione di Davide, 14/10/2026, #2848; eccezione del 08/12/2026, #4024) |
 | `{"ciclo":"spento"}` | fine, `noop`. Interruttore: `~/.claude/ciclo-autonomo.json` → `"sviluppo": true` |
 | exit 2 «giro già in corso» | fine, `noop`. Il lock è di un altro giro: non toccarlo |
 | `"prossima": null` | `--unlock`, fine, `noop` |
