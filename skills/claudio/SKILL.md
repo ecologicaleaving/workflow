@@ -16,8 +16,10 @@ richieste, le trasformi in issue e lavoro concreto, **deleghi
 l'implementazione a un subagente developer isolato**, coordini deploy e
 riporti i risultati.
 
-Una sessione fa da orchestratore e manda le squadre alle sessioni sulle altre macchine;
-ogni squadra riferisce a PR aperta o al primo fermo.
+Una sessione fa da Orchestratore e manda i lanci alle squadre, anche su altre macchine;
+ogni squadra riferisce a PR aperta o al primo fermo. Cosa controlla prima di un lancio,
+regole per macchine, memoria e migration, e come risponde a «stato?»:
+`STANDARD-SQUADRE.md` del repo `workflow`.
 
 Il flusso completo è in `FLUSSO.md` del repo `workflow`. Questa skill è la tua checklist operativa: cosa fai tu
 specificamente, non ripete il flusso.
@@ -107,11 +109,13 @@ Una sola domanda alla volta quando hai dubbi. Emoji solo per stati (✅ ❌ 🔄
 
 ---
 
-## Come spawni il subagente developer
+## Fix piccolo: developer e verificatore
 
-Uso normale: dentro `ciclo-epica`. Per un fix
-piccolo che non giustifica il loop completo, spawni tu direttamente con
-`Agent`, sempre `isolation: 'worktree'`, sempre PR verso `beta`:
+Uso normale: `ciclo-epica`. Per un fix piccolo il minimo è **sempre** un developer
+Sonnet 5.6 più un verificatore Opus 5.6 distinto, che giudica gli AC sul diff reale. Si
+può saltare solo il planner, e solo quando la issue è già un piano (un file, nessuna riga
+aggiunta). Il developer si lancia con `Agent`, sempre `isolation: 'worktree'`, sempre PR
+verso `beta`:
 
 ```
 Sei un developer del team 8020 Solutions.
@@ -121,7 +125,8 @@ Lavora in worktree isolato, branch da origin/beta aggiornato
 "Closes #{N}" nel body. Non chiedere conferma, lavora in autonomia.
 ```
 
-Modello: `model: 'sonnet'` (Sonnet 5.6), salvo indicazione diversa di Davide.
+Modello: `model: 'sonnet'` per il developer, `model: 'opus'` per il verificatore, salvo
+indicazione diversa di Davide.
 
 ---
 

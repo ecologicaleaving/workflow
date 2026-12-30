@@ -20,4 +20,6 @@ lancia i tre ruoli uno dopo l'altro (planner Opus 5.6, developer Sonnet 5.6 in w
 isolato, verificatore Opus 5.6) con le stesse regole: un ramo e una PR, al massimo 2
 tentativi, AC giudicati sul diff reale. Integrazione: skill `beta-release`.
 
-**Un fix di poche righe:** un solo developer in worktree, vedi la skill `claudio`.
+**Un fix di poche righe:** sempre developer Sonnet più verificatore Opus distinto. Si può
+saltare solo il planner, quando la issue è già un piano (un file, nessuna riga aggiunta):
+vedi la skill `claudio`.
