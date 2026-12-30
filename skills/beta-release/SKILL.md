@@ -1,199 +1,122 @@
 ---
 name: beta-release
 description: >
-  Orchestrazione del ciclo di release beta: integra le feature testate nel branch `beta`
-  (merge autonomo dopo CI verde, gestione conflitti), esegue il re-test aggregato, verifica
-  che `beta` sia pubblicato sull'ambiente test su dati reali, e avvisa Davide che è pronta da
-  testare. Il merge finale `beta`→`main` (prod) resta SEMPRE dietro `/approva` di Davide.
-  Trigger: /beta-release [repo], o a fine di un'ondata di issue lavorate.
-version: 2.1.0
+  Integrazione in beta e promozione in produzione. Beta: merge delle PR verdi
+  (col lucchetto su MaestroWeb), migration, prova dal vivo, card in Revisione.
+  Produzione: la procedura di /promuovi, che porta in main TUTTA beta, più il
+  rilascio urgente su ordine esplicito di Davide.
+  Trigger: /beta-release [repo], /promuovi.
+version: 3.0.0
 ---
 
 # Skill: beta-release
 
-**Trigger:** `/beta-release [repo]` · fine ondata (dopo `dev-loop` sulle issue ready)
-**Agente:** Claudio — orchestra; delega implementazione/QA a subagenti
+> Le regole sono in `FLUSSO.md`: «CI e merge in beta», «Migration», «Prova e
+> Revisione», «Promozione». Qui c'è solo il come. Dove c'è **(MW)** il comando
+> esiste solo su MaestroWeb.
 
-> Riferimento flusso: `FLUSSO.md` — punto 4 (su beta).
+`/beta-release` si ferma a beta provata. La produzione si tocca solo se Davide
+scrive `/promuovi`: è l'unica parola, e vale per tutta beta.
 
----
+## 1. Merge in beta
 
-## Obiettivo
-
-Portare un'ondata di feature **già testate** (ciascuna in PR verso `beta`, con CI verde) fino a
-una **beta pubblicata su test su dati reali**, pronta perché Ascanio la provi. Poi consegnare a
-Davide per il gate prod. È l'anello tra `dev-loop` (sviluppo per-issue) e il rilascio.
-
-## Il pipeline completo (dove sta questa skill)
-
-```
-Ascanio crea issue (skill `ascanio`)
-   │
-   ▼  on-demand: Davide/Claudio "sviluppa le ready"
-triage → dev-loop (dev in worktree, test, PR verso beta)      ← per-issue
-   │
-   ▼  ◀────────────── beta-release (QUESTA skill) ──────────────▶
-1. merge autonomo delle PR verdi in `beta` (dopo CI)
-2. re-test aggregato su `beta`
-3. push su `beta` → deploy AUTOMATICO su test-maestro.8020solutions.org (DATI REALI)
-4. avviso a Davide: "beta pronta da testare"
-   │
-   ▼  Ascanio testa su test-maestro (banner + conferma scritture) → dà l'ok a Davide  ← UMANO
-   ▼  Davide `/approva`                                                                ← UMANO
-merge `beta` → `main` → deploy PRODUZIONE
-```
-
-Due gate **umani**, non automatizzabili: Ascanio che valida la beta, Davide che autorizza la prod.
-
----
-
-## Procedura
-
-### Step 1 — Integra le PR verdi in `beta` (autonomo)
-Per ogni PR di feature verso `beta` con **CI `Build & Deploy Test` verde** (`MERGEABLE/CLEAN`):
-```bash
-gh pr merge <PR> --repo ecologicaleaving/<repo> --merge --delete-branch=false
-```
-- **Prima di ogni merge, su MaestroWeb (#2818):** `npm run -s pr:sovrapposizione -- <PR>`.
-  Exit 0 (beta non avanzata, o avanzata su file diversi) → si mergia senza rifare l'E2E.
-  Exit 1 (stessi file toccati) → `gh pr update-branch <PR>`, poi si aspetta la CI. Exit 2 → ci si
-  ferma. La CI del push su `beta` resta la rete di sicurezza per le dipendenze fra file diversi.
-  Le PR non alzano più `version` in `package.json`: sale alla promozione (`approva-promote`).
-- Merge **autonomo** dopo test verdi: `beta` è branch di integrazione **non produttivo**, mergiarci non pubblica in prod. (Vedi [[project_beta_release_flow]].)
-- **Conflitti**: se una PR diventa `CONFLICTING` (feature che toccano gli stessi file), riprendi il subagente che l'ha scritta (`SendMessage`) per fare `git merge origin/beta` + risolvere mantenendo ENTRAMBE le feature + ri-test + push. NON risolvere alla cieca.
-- Se emerge un **flaky/regressione pre-esistente** che blocca la CI, fixalo con una PR mirata verso `beta` prima di proseguire.
-
-### Step 2 — Re-test aggregato su `beta`
-Spawna un subagente QA (worktree, `origin/beta`, `npm ci`) che gira la suite completa: `npm test`
-(vitest) + `tsc --noEmit` + `npm run lint` + `npm run build` + `npm run e2e`. Deve distinguere i
-fallimenti **noti/ambientali** (es. e2e onboarding/role-gating legati a ruolo utente) dalle
-**regressioni reali**. Verdetto: `beta` pulito SÌ/NO. Se NO → fixa prima di procedere.
-
-### Step 3 — Verifica il deploy su test (dati reali)
-Il push su `beta` (dai merge dello Step 1) triggera `deploy-test.yml` che pubblica `beta` alla
-**root di `https://test-maestro.8020solutions.org`** puntando ai **dati di produzione**
-(`NEXT_PUBLIC_ENV=test` → banner "dati reali" + conferma su ogni scrittura rischiosa).
-```bash
-curl -s -o /dev/null -w "%{http_code}\n" https://test-maestro.8020solutions.org
-```
-Atteso 200. (Setup infra e protezioni: vedi issue #1302/#1303 e `docs/test-environment.md`.)
-
-### Step 3.4 — Migration additive in prod, prima della prova (gap #1915)
-
-test-maestro legge i dati di **produzione**: se la PR ha migration, la prova
-dal vivo dello Step 3.5 non può riuscire finché lo schema di prod non le ha.
-Per ogni file di migration **additivo e idempotente** della PR:
+Solo a CI verde, senza chiedere, sempre `--merge`. Su MaestroWeb si segue la
+sequenza di `FLUSSO.md` (`merge:lucchetto`, `pr:sovrapposizione`, merge,
+`rilascia`); dettagli ed exit code in `docs/ci.md`. Negli altri repo:
 
 ```bash
-gh workflow run run-migration.yml --repo ecologicaleaving/<repo> --ref beta \
-  -f migration=<file.sql> -f conferma=PRODUZIONE
-gh run list --repo ecologicaleaving/<repo> --workflow run-migration.yml --limit 1
-# verifica: la colonna/tabella nuova risponde 200 in prod
-curl -s "$PROD_URL/rest/v1/<tabella>?select=<colonna>&limit=1" -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY"
-```
-
-Vietato per DROP, rinomine, cambi di semantica, cron: quelli aspettano la
-promozione (`FLUSSO.md` punto 4b e punto 6).
-
-### Step 3.5 — Prova dal vivo, poi sposta la card di Ascanio (obbligatoria, non delegabile)
-
-**Mai in Revisione senza averla provata tu.** Per ogni issue appena
-mergiata in `beta`:
-
-1. Verifica se ha una card `qa_tasks` collegata (issue tecniche non ne
-   hanno, e qui lo step finisce):
-   ```bash
-   curl -s "$NEXT_PUBLIC_SUPABASE_URL/rest/v1/qa_tasks?github_issue_number=eq.<N>&select=id,title,stage" \
-     -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY"
-   ```
-2. Provala dal vivo su `test-maestro.8020solutions.org` — login, impianto
-   vero, il comportamento descritto dagli AC. Non a occhio sul diff. Se
-   restano AC `[Campo]`/`[Azione]` aperti, la card **non** si sposta: sono
-   lavoro di Ascanio, non prova tua.
-3. Solo dopo aver visto che funziona:
-   ```bash
-   curl -s -X PATCH "$NEXT_PUBLIC_SUPABASE_URL/rest/v1/qa_tasks?id=eq.<id>" \
-     -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
-     -H "Content-Type: application/json" \
-     -d '{"stage":"revisione","review_notes":"<cosa provare, in italiano comune>"}'
-   ```
-4. Lancia `npm run deps:schede` — calcola gli avvisi di dipendenza tra
-   schede non ancora in produzione. Va lanciato **in questo momento**: è un
-   giro notturno più esecuzioni a mano, e se non lo lanci qui l'avviso non
-   compare proprio quando serve (l'incidente che l'ha introdotto).
-
-Non rimandare "al prossimo giro" — l'8 issue rimaste mergiate ma mai provate
-né spostate il 02/09/2026 sono nate esattamente da questo rimando, ondata
-dopo ondata.
-
-Il **reject** di Ascanio è un commento sulla card + rientro in `lavorazione`
-(non uno stato separato).
-
-### Step 4 — Avvisa Davide (una volta, a ondata completa)
-```
-✅ Beta pronta da testare — https://test-maestro.8020solutions.org
-   Include: #NNNN, #NNNN, … (N feature)
-   Dati REALI di produzione · banner + conferma scritture attivi
-⏭️ Ascanio la testa → ti dà l'ok → tu /approva per il merge in prod.
-```
-La conferma di Ascanio arriva **fuori sistema** (a voce/Telegram) e la recepisce Davide.
-
-### Step 5 — Gate prod (SOLO con /approva di Davide)
-
-**⚠️ Cambiato il 24/07/2026 (maestroweb, issue #1478/#1483 — vedi `dev-loop-opus-sonnet` per
-il contesto):** con il flusso merge-diretto-in-beta (Ascanio/Davide revisionano DOPO il merge,
-non prima), `beta` contiene sempre un mix di issue già approvate su `/qa` (label `qa-approved`)
-e issue ancora in revisione. **Mergiare l'intero `beta` in `main` porterebbe in produzione anche
-codice non approvato** — non è più sicuro farlo, se il repo ha lo script di promozione selettiva.
-
-**Se il repo ha `scripts/approva-promote.ts` (oggi solo maestroweb — verifica con
-`ls scripts/approva-promote.ts` prima di procedere)**, usa quello al posto del merge intero:
-
-```bash
-# 1. Sempre un dry-run PRIMA del run reale — non salta mai questo passaggio
-npx tsx scripts/approva-promote.ts --dry-run
-# Controlla il report: quali issue PROMOSSE, quali ESCLUSE (non approvate), quali NON
-# RISOLVIBILI (nessuna PR/issue collegata — es. commit di manutenzione senza "Closes #N").
-
-# 2. Se ci sono commit "NON RISOLVIBILE": lo script si rifiuta di procedere (fail-safe
-#    intenzionale, vedi issue #1478). Serve intervento umano — di solito basta collegare
-#    quel commit a una issue: crea una issue leggera di tracciamento, aggiungi "Closes #N"
-#    al body della PR originale, applica la label qa-approved alla issue di tracciamento
-#    (il lavoro è già mergiato e verificato, non serve rivalidare gli AC), poi ripeti dal
-#    dry-run. NON bypassare il fail-safe in altro modo.
-
-# 3. Solo se il dry-run è pulito (nessun blocco, elenco promosse coerente con quanto atteso):
-npx tsx scripts/approva-promote.ts
-# Apre una PR verso main con SOLO i commit delle issue approvate.
-
-# 4. Attendi CI verde sulla PR, poi mergia con --merge (MAI --squash — romperebbe
-#    l'idempotenza patch-id dello script, causando ri-promozioni duplicate al giro dopo):
+gh pr checks <PR> --repo ecologicaleaving/<repo> --watch
 gh pr merge <PR> --repo ecologicaleaving/<repo> --merge
 ```
 
-**Se il repo NON ha lo script** (repo diversi da maestroweb, o prima che venga esteso):
-resta il flusso precedente — **Non** mergiare `beta`→`main` senza `/approva` esplicito (legge
-assoluta):
+- **Lucchetto occupato** (exit 3): `prendi --pr <n> --attendi <minuti>`.
+- **Conflitto fra due PR:** lo risolve il developer che ha scritto il ramo, con
+  `git merge origin/beta`, tenendo il lavoro di entrambe. Mai alla cieca.
+- **Beta rossa:** nessuno integra, tranne la riparazione. `merge:lucchetto --
+  stato` (MW) dice da quanto è rossa e che riga scrivere nel corpo della PR; tempi
+  e revert in `FLUSSO.md`.
+- I test non si rilanciano a mano su beta: la CI li ha già fatti.
+
+## 2. Migration (prima della prova dal vivo)
+
+Un solo ok di Davide per tutte quelle della card. DROP, rinomine, cron e secret
+uno per volta, e li fa lui. Su MaestroWeb, dal worktree del ramo:
+
 ```bash
-gh pr create --base main --head beta --title "release(beta): …" --body "…Closes #…"
-# attendi CI verde, poi:
-gh pr merge <PR> --repo ecologicaleaving/<repo> --merge
+npm run -s migration:riepilogo -- --ramo <ramo>      # il messaggio per Davide
+npm run -s migration:applica -- --ramo <ramo> --ok "<dove e quando ha detto sì>" --dry-run
+npm run -s migration:applica -- --ramo <ramo> --ok "<dove e quando ha detto sì>"
 ```
-Va bene solo se **tutte** le issue in `beta` sono già state approvate su `/qa` — verificalo a
-mano prima di procedere se il repo non ha ancora il meccanismo selettivo.
 
-In entrambi i casi: il merge in `main` triggera il deploy di **produzione** (`deploy.yml`). Poi
-sposta le card → Done, verifica il deploy prod, e — se un'ondata conteneva **migration** —
-assicurati che fossero additive e già applicate (vincolo beta→prod, vedi
-[[project_beta_release_flow]]).
+Giro completo, ripresa e cosa rileggere a mano: `docs/migration.md` di MaestroWeb.
+Nel corpo della PR resta la sezione `## Migration già applicate`: serve alla
+promozione.
 
----
+## 3. Prova dal vivo e Revisione
 
-## Vincoli assoluti
-- **Merge in prod solo con `/approva` di Davide.** Il merge autonomo vale SOLO per `beta`.
-- Su test i dati sono **reali di produzione**: il codice beta ci scrive davvero. Le protezioni
-  (banner + conferma scritture, #1303) riducono il rischio ma NON coprono i bug del codice beta.
-- Una feature con **migration** non può andare in beta→prod se la migration non è già in prod.
-- Se il repo ha `scripts/approva-promote.ts`: **mai** mergiare l'intero `beta` in un colpo solo —
-  usa sempre lo script, sempre con `--dry-run` prima, sempre `--merge` mai `--squash` sul merge
-  finale della PR generata.
+1. A CI di beta verde controlla che il sito di prova risponda. MaestroWeb:
+   `https://test.maestro-energy.it`, che usa i **dati di produzione** e comanda
+   inverter veri.
+2. `npm run -s card:note -- --pr <n> --dry-run`, poi senza `--dry-run` (MW): scrive
+   «Cosa provare» sulla card, che resta in «In corso». Va lanciato dalla radice
+   allineata a beta.
+3. Prova: un giro della skill `ciclo-prova` (MW), altrimenti a mano, con login e
+   dati veri, sul comportamento descritto dagli AC. Non a occhio sul diff.
+4. Nessun difetto → la card va in **Revisione** col commento «Cosa provare, in
+   parole semplici» (regole nella skill `ciclo-prova`), poi `npm run -s
+   deps:schede` (MW). Un difetto → issue di fix e la card torna al lavoro.
+5. Issue senza card: il rischio da controllare sta nel «Cosa provare» della PR.
+
+Si fa subito dopo il merge, non «al prossimo giro». Alla fine avvisa Davide una
+volta sola: indirizzo, issue incluse, cosa resta da provare a mano.
+
+## 4. `/promuovi`: tutta beta in produzione
+
+**MaestroWeb.** Dettaglio, casi che fermano il comando e recuperi in
+`docs/promozione-in-produzione.md`.
+
+1. Radice allineata a beta, poi `npm run -s promuovi:prepara -- --dry-run`.
+   Leggi il corpo stampato: issue, migration, secret nuovi (solo i nomi),
+   funzioni ancora spente, versione. Se esce con 1 ci si ferma e si riporta il
+   motivo.
+2. `npm run -s promuovi:prepara`: apre la PR verso `main`, non la integra.
+3. CI verde. Registra le migration «già applicate, da registrare» e guarda quelle
+   «da controllare a mano».
+4. `gh pr merge <PR> --merge`, poi deploy e smoke fino alla fine.
+5. Le card approvate prendono da sole l'etichetta «in produzione». Leggi il
+   riepilogo del giro: ogni card approvata rimasta indietro ha un motivo scritto.
+
+**Altri repo.**
+
+```bash
+gh pr create --base main --head beta --title "release: …" --body-file <file>
+gh pr checks <PR> --watch && gh pr merge <PR> --merge
+./tests/curl-tests.sh      # se manca, si crea da templates/curl-tests.sh
+```
+
+Il corpo elenca issue (`Closes #N`), migration, secret nuovi, funzioni spente e
+come tornare indietro. Se il repo non ha `beta`, la PR va dal ramo di lavoro a
+`main`, sempre dopo `/promuovi`.
+
+**Per tutti.** Deploy fallito: `gh run view <id> --log-failed`, correzione e nuovo
+giro, al massimo 3 volte; poi si avvisa Davide. Alla fine controlla che le issue
+siano chiuse, sposta il Kanban GitHub su **Done** e conferma a Davide cosa è
+online. Env, secret e riavvii li elenca Claudio, li fa Davide.
+
+## 5. Rilascio urgente
+
+Unica eccezione a «tutta beta», **solo su ordine esplicito di Davide**: la sola
+correzione, con la sua issue.
+
+1. Ramo da `origin/main`. Se la correzione è già in beta, `git cherry-pick -x
+   <commit>`: senza `-x` la promozione dopo non la riconosce.
+2. `npm run versione:rilascio` (MW).
+3. PR verso `main`, CI verde, `--merge`, smoke.
+4. Se è nata su `main`, rientra subito in `beta` con una PR.
+
+## Divieti
+
+- Mai `main` senza `/promuovi` (o l'ordine di rilascio urgente); mai `--squash`.
+- Mai scegliere quali issue di beta promuovere: il lavoro non finito si spegne con
+  l'interruttore o si toglie da beta **prima**.
+- Mai «Revisione» senza aver provato.

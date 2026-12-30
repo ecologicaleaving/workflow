@@ -4,7 +4,7 @@ description: >
   Convenzioni di commit e PR per i progetti 8020 Solutions — Conventional
   Commits, versioning semantico, dove va il "Closes #N", trailer di
   attribuzione. Trigger: qualunque commit o push in un progetto 8020.
-version: 2.1.0
+version: 2.2.0
 ---
 
 # Skill: commit
@@ -14,48 +14,28 @@ e merge (`feature/issue-N-slug` → `beta` → `main`) è in `FLUSSO.md`.
 
 ---
 
-## Check pre-push (obbligatorio, prima di aprire/aggiornare una PR)
+## Check pre-push (obbligatorio)
 
-`npm run lint`, `npx tsc --noEmit`, unit test ed e2e devono essere **verdi
-in locale**. La CI conferma, non scopre: in CI si legge *quanti* test
-cadono, in locale *quale asserto* cade — solo la seconda informazione fa
-avanzare il lavoro.
+Su MaestroWeb `npm run prima-del-push`: tipi, test collegati ai file cambiati,
+controlli fissi. Negli altri repo `npm run lint`, `npx tsc --noEmit` e i test
+collegati. La suite completa la fa la CI. Le correzioni si raccolgono in un push
+solo.
 
-Un test **saltato non è un verde**: riporta anche quanti ne sono stati
-saltati. Se un check è impossibile in locale, dillo — quale e perché —
-invece di lasciarlo silenziosamente alla CI.
+Un test **saltato non è un verde**: di' quanti sono. Se un check è impossibile in
+locale, di' quale e perché, invece di lasciarlo in silenzio alla CI.
 
 ---
 
-## Ogni PR ha una issue collegata — anche un fix di tre righe
+## Ogni PR ha una issue collegata, anche un fix di tre righe
 
-**Ogni PR deve avere `Closes #N` nel body o nel titolo.** Se il lavoro non
-ha una issue, aprine una *prima* di aprire la PR — breve quanto vuoi, ma
-aprila.
+**Un `Closes #N` nel body della PR per ogni issue chiusa.** Se il lavoro non ha una
+issue, aprila prima della PR. Il `Closes` va nel **body**, non nel messaggio di
+commit: da lì si leggono le issue della promozione, le card e i punti da provare.
+Su MaestroWeb la CI segnala ogni commit entrato in `beta` senza PR.
 
-Non è forma: `approva-promote.ts` (skill `approva`) attribuisce ogni commit
-alla sua issue per decidere cosa promuovere in produzione. Un commit che non
-riesce ad attribuire è `NON RISOLVIBILE` → **abort dell'intera promozione**,
-incluso il lavoro di altri già approvato.
-
-Il 31/08/2026 una PR di una riga aperta senza issue "perché era solo un fix
-di processo" ha bloccato al `--dry-run` la promozione di due bug ad alta
-priorità già provati. **Un fix non può creare debito tecnico** — la
-scorciatoia si paga al rilascio, e la paga chi sta aspettando che il suo
-lavoro esca.
-
-> **Il `Closes` va nel body (o titolo) della PR — non nel messaggio di
-> commit.** `approva-promote.ts` interroga la PR via API GitHub, non legge
-> il commit. Un `Closes #N` messo solo nel merge commit **non viene visto**
-> e il commit resta `NON RISOLVIBILE` (scoperto il 31/08/2026, stesso
-> giorno in cui questa regola è stata scritta).
-
-Nel dubbio, prima di dire "pronto":
-```bash
-npx tsx scripts/approva-promote.ts --dry-run
-```
-Gira in locale, non pusha nulla, e dice subito se la promozione si
-bloccherebbe.
+- La PR può nascere in bozza; diventa pronta quando la verifica è verde.
+- Una PR che tocca `CLAUDE.md` ha nel body la riga `Modifica alle regole: <motivo>`;
+  le note di una PR vanno in `docs/<area>.md`.
 
 ---
 
@@ -110,9 +90,9 @@ Branch di lavoro: `feature/issue-N-slug`, `fix/nome-issue`,
 Verifica che `PROJECT.md` esista e sia aggiornato (backlog corrente).
 **Su MaestroWeb la PR non alza `version` in `package.json`** (#2818): la versione
 sale una sola volta, alla promozione verso `main`, calcolata dai Conventional
-Commits (`approva-promote` / `npm run versione:rilascio`). La CI segnala una PR
+Commits (`npm run -s promuovi:prepara`). La CI segnala una PR
 che la modifica. Se manca o è incompleto, segui la
-checklist in `~/.claude/CLAUDE.md` → «PROJECT.md — Controllo all'avvio».
+checklist di avvio in `~/.claude/CLAUDE.md`.
 
 ---
 
@@ -131,6 +111,6 @@ presenti).
 
 ## Dopo il push
 
-CI deploya automaticamente su `test-*.8020solutions.org` (branch `beta`) o
-in produzione (branch `main`, solo dopo `/approva`). Non pushare mai codice
+La CI deploya da sola sull'ambiente di prova (branch `beta`) o in produzione
+(branch `main`, solo dopo `/promuovi`). Non pushare mai codice
 rotto o non testato — vedi il check pre-push sopra.

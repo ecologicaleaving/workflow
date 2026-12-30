@@ -4,7 +4,7 @@ description: >
   Crea una issue GitHub leggera su ecologicaleaving e la aggiunge al Kanban in Backlog.
   Skill standalone — non richiede altri file del workflow.
   Trigger: utente descrive un bug/feature/improvement oppure scrive /create-issue.
-version: 2.0.0
+version: 2.1.0
 ---
 
 # Skill: create-issue
@@ -12,7 +12,7 @@ version: 2.0.0
 **Trigger:** `/create-issue` o descrizione libera di un bug/feature/improvement
 **Standalone:** sì — non richiede altri file del workflow
 
-> ⚠️ **Su MaestroWeb Ascanio non apre issue** — vedi `FLUSSO.md` punto 1 e
+> ⚠️ **Su MaestroWeb Ascanio non apre issue**, scrive una card: vedi la
 > skill `ascanio`. Questa skill serve per Davide/Claudio su MaestroWeb e per
 > tutti gli altri progetti.
 

@@ -4,14 +4,14 @@ description: >
   Trasforma una issue Backlog leggera in una issue completa e pronta per la
   lavorazione: Acceptance Criteria verificabili e taggati, edge case,
   dipendenze, piano. Trigger: /issue-validate #N o /valida #N.
-version: 2.1.0
+version: 2.2.0
 ---
 
 # Skill: issue-validate
 
 **Trigger:** `/issue-validate #N` o `/valida #N`
 
-> Riferimento flusso: vedi `FLUSSO.md` — punto 1
+> Riferimento flusso: `FLUSSO.md`, «Dalla card alla PR»
 
 ---
 
@@ -19,7 +19,7 @@ version: 2.1.0
 
 Trasformare una issue Backlog leggera in una issue completa e pronta per la lavorazione.
 Fase interattiva con Davide → poi research + piano → resta in **Backlog**, pronta:
-il loop parte con `implementa #N` (skill `dev-loop`).
+il lavoro parte con `implementa #N` (skill `dev-loop`, o `ciclo-epica` per un'epica).
 
 ---
 
@@ -120,12 +120,12 @@ corregga (in quel caso, ripeti da questo step col tier giusto).
 | Tier | Quando | Giri massimi | Critica |
 |---|---|---|---|
 | **Leggero** | Wording, copy, fix estetici minori, nessun meccanismo toccato | 1 (raramente 2) | Opus critica solo se il draft ha AC vaghi/non atomici a occhio; se il draft è ovviamente pulito, può essere skippata — annotalo esplicitamente ("critica skippata: AC banali, nessun rischio") |
-| **Standard** | Bug/feature UI o logica applicativa normale, non tocca rilascio/dati/auth | 2 | Sempre almeno un giro Sonnet↔Opus |
-| **Critico** | Tocca meccanismi di **rilascio** (deploy, `/approva`, promozione beta→main), **dati** (migrazioni, scritture irreversibili, denaro), **auth/permessi**, o qualunque cosa che finirebbe in produzione senza un secondo controllo umano prima di avere effetto | fino a **6** (vedi cap Step 1a) | Sempre, rigore massimo, non fermarsi al primo verdetto pulito se la critica stessa segnala incertezza residua |
+| **Standard** | Bug/feature UI o logica applicativa normale, non tocca rilascio/dati/auth | 2 | Sempre almeno un giro Draft↔Critica |
+| **Critico** | Tocca meccanismi di **rilascio** (deploy, `/promuovi`, promozione beta→main), **dati** (migrazioni, scritture irreversibili, denaro), **auth/permessi**, o qualunque cosa che finirebbe in produzione senza un secondo controllo umano prima di avere effetto | fino a **6** (vedi cap Step 1a) | Sempre, rigore massimo, non fermarsi al primo verdetto pulito se la critica stessa segnala incertezza residua |
 
 Esempi dalla sessione del 22-24/07/2026 (maestroweb): #1470 (wording di un messaggio) →
 leggero, 1 giro, 5 AC. #1462/#1463/#1466/#1468/#1475 (bug/feature UI normali) →
-standard, 1-2 giri. #1478 (promozione selettiva `beta`→`main`, esegue `/approva`) →
+standard, 1-2 giri. #1478 (script di promozione `beta`→`main`) →
 critico, 6 giri — ha trovato 2 bug che avrebbero reso la feature completamente non
 funzionante in produzione. La differenza di costo tra leggero e critico è reale (un
 ordine di grandezza in agenti spawnati) — è il punto: non pagarla quando non serve.
@@ -135,11 +135,11 @@ incidente in produzione.
 
 ---
 
-### Step 1a — Loop Sonnet (scrive) ↔ Opus (giudica): genera e verifica gli Acceptance Criteria (obbligatorio)
+### Step 1a — Loop Draft (scrive) ↔ Critica (giudica): genera e verifica gli Acceptance Criteria (obbligatorio)
 
 L'obiettivo grezzo raccolto allo Step 1 punto 1 (+ edge case dello Step 1 punto 2) va
-trasformato in AC formali da un **loop Draft↔Critica**: Sonnet 5 scrive, Opus 5
-giudica — mai lo stesso agente/modello si autovaluta. Numero di giri governato dal
+trasformato in AC formali da un **loop Draft↔Critica**: il planner (Opus 5.6) scrive,
+un secondo agente Opus 5.6 giudica — mai lo stesso agente si autovaluta. Numero di giri governato dal
 **tier** scelto allo Step 0b.
 
 **Bar di qualità** (lo stesso usato in fase di implementazione — vedi anche
@@ -157,15 +157,20 @@ skill `dev-loop`): ogni AC deve essere
   lista numerata produce zero AC estratti e `/qa` non mostra nulla per quella issue
   (bug reale trovato il 22/07/2026 su #1462/#1463/#1466, scritte come lista numerata
   al primo giro e dovute essere corrette a mano dopo la validazione)
-- **etichettato con il tipo** `[UI]` o `[Codice]` (vedi sotto) — obbligatorio, un AC senza
-  tag non è considerato completo e fallisce la critica a prescindere dal resto
+- **etichettato con il tipo**: `[UI]`, `[Codice]`, `[Campo]` o `[Azione]` (vedi sotto) —
+  obbligatorio, un AC senza tag fallisce la critica a prescindere dal resto
+
+Al massimo **6 AC** fra `[UI]` e `[Codice]` per issue: oltre, si divide in parti. Un AC
+non genera per forza un file di test: chiedi un test solo dove serve.
 
 **Tipo di AC — chi lo verifica dopo**:
 
 | Tag | Cos'è | Chi verifica | Dove |
 |---|---|---|---|
-| `[UI]` | Comportamento osservabile da chi **non** guarda il codice: colore, layout, testo, navigazione, screenshot | Claudio prima (Chrome, dati reali), **poi Ascanio** su `/qa` | Card AC mostrata su `/qa`, va approvata da Ascanio |
-| `[Codice]` | Comportamento interno non osservabile senza ispezionare codice/query/stato — invarianti, riferimenti a funzioni, contratti tra moduli | **Solo** Claudio + l'agente developer (verifica il loop `dev-loop`, fase Verifica AC) | Mai mostrata ad Ascanio — verificata e chiusa prima che la PR arrivi a `/qa` |
+| `[UI]` | Comportamento osservabile da chi **non** guarda il codice: colore, layout, testo, navigazione, screenshot | Il verificatore sul diff, poi la prova dal vivo su beta, poi chi rivede | Card in «Revisione» |
+| `[Codice]` | Comportamento interno non osservabile senza ispezionare codice/query/stato — invarianti, riferimenti a funzioni, contratti tra moduli | **Solo** il verificatore, distinto dal developer | Mai chiesta ad Ascanio |
+| `[Campo]` | Serve un impianto vero | Una persona | Non blocca la PR |
+| `[Azione]` | La fa una persona (un secret, un'accensione) | Una persona | Non blocca la PR |
 
 Criterio di classificazione: se per giudicare l'AC basta guardare la pagina/uno
 screenshot senza sapere nulla dell'implementazione → `[UI]`. Se serve leggere una riga
@@ -182,7 +187,7 @@ critico fino a 6):
 1. `attempt = 0`, `clean = false`, `maxAttempts` = cap del tier
 2. Finché `!clean && attempt < maxAttempts`:
    - `attempt += 1`
-   - **Draft** (`model: 'sonnet'` via `Agent` tool): genera/riscrive la lista AC da
+   - **Draft** (`model: 'opus'` via `Agent` tool): genera/riscrive la lista AC da
      obiettivo + edge case + (se `attempt > 1`) il feedback della critica precedente
    - **Critica** (`model: 'opus'` via `Agent` tool, agente separato dal draft) — su
      tier leggero con draft ovviamente pulito, questo passo può essere skippato
@@ -272,7 +277,7 @@ gh api repos/ecologicaleaving/$REPO/contents/.github/workflows/deploy.yml 2>/dev
 echo "=== Secrets ==="
 gh secret list --repo ecologicaleaving/$REPO
 echo "=== Test ==="
-curl -s -o /dev/null -w "HTTP %{http_code}" "https://test-$REPO.8020solutions.org"
+curl -s -o /dev/null -w "HTTP %{http_code}" "https://<indirizzo di prova del progetto, da PROJECT.md>"
 ```
 
 Se qualcosa manca → blocca e notifica Davide.
@@ -325,10 +330,9 @@ gh issue comment <N> --repo ecologicaleaving/<repo> \
 ### Step 7 — La issue è pronta
 
 Resta in **Backlog**, con la sezione Acceptance Criteria e il piano postato
-come commento (Step 6). Non c'è una colonna "Todo" nel flusso reale — il
-Kanban GitHub passa direttamente da Backlog a **In Progress** quando parte
-il loop di implementazione (`FLUSSO.md` punto 2), non a un passaggio
-intermedio qui.
+come commento (Step 6). Non c'è una colonna "Todo": il Kanban GitHub passa da
+Backlog a **In Progress** quando parte il lavoro. Se la issue dipende da un'altra,
+il corpo ha la riga `Dipende da: #N`.
 
 ---
 
@@ -341,7 +345,7 @@ intermedio qui.
 ⏭️ Parte con "implementa #N"
 ```
 
-Il comando di Davide che avvia il loop è **`implementa #N`** (o `risolvi
-issue #N`), non `/vai` — vedi skill `dev-loop`.
+Il comando di Davide che avvia il lavoro è **`implementa #N`** (o `risolvi
+issue #N`), non `/vai`.
 
 ---

@@ -1,10 +1,10 @@
 # Skill ritirate con il workflow v2 (2026-09-04).
 # Una riga = una skill/tool. sync.ps1 le cancella da ~/.claude/skills/<nome> se presenti.
 issue-resolver # sostituita da dev-loop (planner/verificatore Fable, developer Sonnet)
-issue-done # assorbita nel loop dev-loop + skill approva
+issue-done # assorbita in dev-loop + beta-release
 issue-review # rework confluito in dev-loop (retry con feedback) + beta-release
 issue-deploy-test # assorbita in beta-release (punto 4 del flusso)
-issue-deploy-prod # assorbita in approva (punto 6 del flusso)
+issue-deploy-prod # assorbita in beta-release (procedura di /promuovi)
 issue-rework-fast # confluita in claudio (fix piccoli, worktree, PR verso beta)
 issue-start # assorbita in claudio (presa in carico, punto 2 del flusso)
 ciccio # ruolo assorbito da Gaia (ADR 0009, repo ecologicaleaving)
@@ -21,5 +21,10 @@ prd-to-issues # non nel flusso in sette punti, fuori scope v2
 preparazione-repo # non nel flusso in sette punti, fuori scope v2
 repo-maintenance # non nel flusso in sette punti, fuori scope v2
 security-audit # non nel flusso in sette punti, fuori scope v2
-issue-approve # rinominata approva, riscritta sul punto 6 del flusso
+issue-approve # rinominata approva, poi ritirata: procedura di /promuovi in beta-release
 8020-commit-workflow # rinominata commit
+# Ritirate con il flusso in una pagina (FLUSSO.md del 2026-12-29).
+approva # /approva non esiste più: la procedura di /promuovi è in beta-release
+ciclo-sviluppo # ciclo autonomo di sviluppo ritirato: ciclo-epica, coda con coda:pronte
+ciclo-auto-intero # incatenava ciclo-sviluppo e ciclo-prova: ciclo-epica, poi ciclo-prova
+loop-supervisionato # una squadra sola: ciclo-epica (o dev-loop per una issue sola)

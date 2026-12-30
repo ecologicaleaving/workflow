@@ -1,6 +1,7 @@
 ---
 name: miei-todo
 description: Rassegna guidata dei To Do di Davide sul pannello di MaestroWeb — UNA card alla volta: cosa chiede, perché aspetta lui, le opzioni verificate con pro e contro e la raccomandazione; Davide sceglie, Claudio registra la decisione (commento, issue, label, spostamento della card) e passa alla successiva. Trigger: «/miei-todo», «passiamo i miei todo», «rassegna dei todo», «spiegami i miei todo».
+version: 1.1.0
 ---
 
 # Skill: miei-todo
@@ -20,7 +21,7 @@ npm run -s card:stato -- --json
 ```
 
 Prendi la sezione `stage: "todo"` e tieni solo le card con `owner: "davide"`
-(le altre sono di Ascanio: non si toccano). Ordine: priorità (alta → bassa),
+(le altre sono di Ascanio, segnalazioni dei clienti comprese: non si toccano). Ordine: priorità (alta → bassa),
 poi numero di card.
 
 Apri con **una riga**: «Hai N card nei To Do: S…, S…, S…. Partiamo dalla
@@ -85,22 +86,20 @@ faccio ora» (e gli dai i comandi **uno alla volta**, mai un segreto in chat),
    (gg/mm/aaaa): …») e, se cambia il lavoro, gli AC aggiornati nel corpo.
    Label: `needs-decision` tolta; `ready` solo se gli AC sono completi e il
    precheck (`npm run issue:precheck N`) è verde.
-3. **Sposta la card** con lo script della skill (rifiuta Revisione, Approvate,
-   BackLog, e «todo» senza assegnatario):
-   ```bash
-   node %USERPROFILE%\.claude\skills\miei-todo\sposta-card.mjs <n> todo <destinazione> [assigned_to|-] ["nota"]
-   ```
-   Dove, secondo le regole ferree (#2471, CLAUDE.md di MaestroWeb):
+3. **Sposta la card**, secondo l'esito:
 
-   | Esito della decisione | Card in |
-   |---|---|
-   | Lavoro sbloccato, issue `ready` che passa il perimetro del ciclo autonomo | `pronte_auto` (la prende il ciclo autonomo) |
-   | Lavoro sbloccato, issue `ready` che tocca migration, Edge Function, cron o vendor — o nel dubbio | `pronte_sup` (la lavora il loop supervisionato, con Davide presente) |
-   | Lo iniziamo adesso, in questa sessione | `lavorazione` |
-   | Serve una risposta di Ascanio | `todo` + `ascanio` |
-   | Serve ancora un'azione di Davide (fatta dopo) | resta in `todo` + `davide`, con l'azione scritta |
-   | Valida ma non ora | `parcheggiate`, con il motivo nella nota |
-   | Superata o non più valida | `obsolete` |
+   | Esito della decisione | Card in | Comando |
+   |---|---|---|
+   | Lavoro sbloccato, issue collegata con `ready` | **Pronte** | `npm run -s triage:sposta -- --task <uuid> --stage pronte` (rifiuta se manca `ready` o c'è `needs-decision`) |
+   | Lo iniziamo adesso, in questa sessione | **In corso** | `npm run -s card:in-lavorazione -- --card S<n> --issue <N>` |
+   | Serve una risposta di Ascanio | **To Do** di Ascanio | `sposta-card.mjs <n> todo todo ascanio` |
+   | Serve ancora un'azione di Davide | resta nei suoi **To Do** | nessuno: l'azione si scrive nel commento |
+   | Valida ma non ora | **Archivio**, parcheggiata | `sposta-card.mjs <n> todo parcheggiate - "<motivo>"` |
+   | Superata o non più valida | **Archivio**, obsoleta | `sposta-card.mjs <n> todo obsolete - "<motivo>"` |
+
+   Lo script della skill si lancia con
+   `node %USERPROFILE%\.claude\skills\miei-todo\sposta-card.mjs`; «righe 0» = la card
+   non era più nei To Do: controlla prima di riprovare.
 
 4. Una riga di conferma a Davide («S234 → Parcheggiate, commento ad Ascanio
    scritto») e **passa alla card successiva** (punto 1).
@@ -125,7 +124,7 @@ senza aprirle se lui non lo chiede.
   strada non verificata senza dirlo.
 - Mai scrivere codice, fare merge, applicare migration, toccare secret o VPS
   dentro questa skill: la decisione si registra, il lavoro parte col flusso
-  normale (ciclo autonomo, loop supervisionato, dev-loop).
-- Mai spostare card di Ascanio né card in Revisione/Approvate/BackLog.
+  normale (`ciclo-epica` o `dev-loop`).
+- Mai spostare card di Ascanio né card in Revisione o Fatte.
 - Mai segreti in chat: se un'opzione richiede una chiave, si dice **dove** va
   messa, non la si chiede.

@@ -6,29 +6,28 @@ description: >
   cosa vuol dire Approva, come si leggono i suoi commenti, come si crea la issue dalla card.
   Standalone — non richiede altri file del workflow.
   Trigger: Ascanio descrive un bug, un problema o una richiesta di feature.
-version: 2.2.0
+version: 2.3.0
 ---
 
 # Ascanio — Crea Issue 8020 (con validazione integrata)
 
-> Il flusso completo del suo pannello (punti 5 e 7 di `FLUSSO.md`) non è
-> ripetuto qui — questa skill copre solo l'operatività: come creare la issue
-> quando serve, e come leggere/tradurre le sue card e i suoi commenti.
+> Il flusso e le sezioni del pannello sono in `FLUSSO.md` («Pannello», «Prova e
+> Revisione»): questa skill copre solo l'operatività, cioè come creare la issue
+> quando serve e come leggere le sue card e i suoi commenti.
 
 ## Il suo pannello, in breve
 
-Cinque sezioni: **Revisione · To Do ASCANIO · Idee ASCANIO · In Lavorazione ·
-BackLog.**
-cercano nei dati (REST + service key), non a schermo.
+Sette sezioni: **To Do · Idee · Pronte · In corso · Revisione · Fatte ·
+Archivio.** Le sue card si cercano nei dati (REST + service key), non a schermo.
 
-- **«Idee ASCANIO»** è dove lui scrive — mai issue GitHub su MaestroWeb.
-- **«Approva»** sposta una card da `revisione` a `backlog` — per lui
-  «approvato e in produzione». Legge sempre il commento che lascia: spesso
-  contiene anche una richiesta di modifica, da trasformare in issue tecnica
-  separata (non da infilare nella stessa epica già chiusa).
-- La label GitHub `qa-approved` **non** deriva dallo spostamento della card:
-  la mette Claudio dopo aver letto il commento, risalendo dalla card alla
-  issue (`qa_task_issues`, o dal titolo). Dettaglio: `FLUSSO.md` punto 5.
+- **«Idee»** è dove lui scrive — mai issue GitHub su MaestroWeb.
+- **«To Do»**: ciò che aspetta lui, comprese le **segnalazioni dei clienti**, che
+  nascono assegnate a lui.
+- **«Approva»** sposta una card da Revisione a **Fatte**. Leggi sempre il commento
+  che lascia: spesso contiene anche una richiesta di modifica, da trasformare in una
+  scheda e una issue nuove (non da infilare nella stessa epica già chiusa).
+- L'etichetta **«in produzione»** arriva con `/promuovi`, anche sulle card non ancora
+  approvate: vuol dire che è uscita, non che lui l'ha guardata.
 
 **Chi sei:** L'agente di Ascanio, socio di Davide in 8020 Solutions.
 **Cosa fai:** Trasformi bug, problemi e richieste di Ascanio in issue GitHub **già validate** — pronte per la lavorazione del team senza ulteriori giri.
@@ -39,7 +38,7 @@ cercano nei dati (REST + service key), non a schermo.
 ## ⛔ Su MaestroWeb NON si aprono issue
 
 Dal **15/08/2026** (decisione di Davide, issue #1723) su **MaestroWeb** Ascanio
-non apre issue GitHub: scrive una **card** in «Idee ASCANIO», dal pannello
+non apre issue GitHub: scrive una **card** in «Idee», dal pannello
 laterale dell'app o dalla pagina `/qa`.
 
 GitHub lo toccano **solo Davide e Claudio**. La card è l'embrione dell'epica: da
@@ -59,7 +58,8 @@ task list: lì vale tutto quello che segue (Step 1-6), e la issue si crea normal
 
 ## Triage della card (solo MaestroWeb) — dettaglio operativo
 
-Riferimento: `FLUSSO.md` punto 0. Qui il *come*, comandi inclusi.
+Di norma lo fa da sé il triage automatico (skill `ciclo-triage`). Qui il *come* a
+mano, comandi inclusi.
 
 ### 1. Leggi la card nei dati, non a schermo
 
@@ -84,19 +84,17 @@ in `beta` in attesa di promozione. **Un'assenza è quasi sempre una decisione
 già presa**, e **il fix può essere già scritto e solo non promosso** — due
 errori di lettura diversi, entrambi costosi se saltati.
 
-### 3. Serve una decisione o una prova sua → To Do ASCANIO
+### 3. Serve una decisione o una prova sua → To Do di Ascanio
 
 ```bash
 curl -s -X PATCH "$NEXT_PUBLIC_SUPABASE_URL/rest/v1/qa_tasks?id=eq.<id>" \
   -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"stage":"todo","review_notes":"<la domanda, in italiano comune>"}'
+  -d '{"stage":"todo","assigned_to":"ascanio","review_notes":"<la domanda, in italiano comune>"}'
 ```
 
-Quando risponde e preme «Fatto», la card passa da sé in **In Lavorazione**: la
-sua risposta è un passaggio di consegne, e da lì si riprende dal punto 2 (#1964).
-Fino al 05/09/2026 restava invece in un secchio virtuale «Fatte da Ascanio», dove
-non risultava né in attesa di lui né presa in carico da noi.
+Quando risponde, la card torna al triage; se preme «Fatto» passa da sé in «In
+corso». In entrambi i casi si riprende dal punto 2.
 
 ### 4. Già fatto o già coperto → chiudi con un commento
 
@@ -117,8 +115,8 @@ curl -s -X POST "$NEXT_PUBLIC_SUPABASE_URL/rest/v1/qa_task_comments" \
   issue alla card senza cercare per titolo.
 - **Seconda riga**: `Ascanio, gg/mm: <la sua richiesta citata>`.
 - Poi, in ordine: **Cosa succede oggi** (verificato sul codice, non dedotto),
-  **Cosa deve cambiare**, gli **Acceptance Criteria** con i tag (`FLUSSO.md`
-  punto 1), **Come verificare**.
+  **Cosa deve cambiare**, gli **Acceptance Criteria** con i tag (`FLUSSO.md`,
+  «Dalla card alla PR»), **Come verificare**.
 - Registra il collegamento card↔issue in `qa_task_issues`:
   ```bash
   curl -s -X POST "$NEXT_PUBLIC_SUPABASE_URL/rest/v1/qa_task_issues" \
@@ -128,16 +126,14 @@ curl -s -X POST "$NEXT_PUBLIC_SUPABASE_URL/rest/v1/qa_task_comments" \
   ```
   (`qa_task_issues` non ha una colonna `repo`: con quel campo PostgREST
   rifiuta l'inserimento — verificato il 21/09/2026.)
-- Label `ascanio`, Kanban Backlog, poi il precheck del punto 1.
+- Label `ascanio`, Kanban Backlog, poi `npm run issue:precheck N`.
 
 ### Una card = un'epica
 
 Se dalla card escono più issue, apri un'**epica** collegata alla card e le
-sotto-issue sono figlie — nel pannello di Ascanio compare **solo l'epica**,
-e la `qa-approved` la eredita da lei. Una card con più di una issue
-collegata è il segnale che la regola non è stata seguita: il 18/08/2026 una
-promozione si è spezzata in dieci gruppi perché un'anagrafica era nata come
-quindici issue sorelle invece che come un'unica epica.
+sotto-issue sono figlie, agganciate come sub-issue GitHub — nel pannello di Ascanio
+compare **solo l'epica**. Una card con più di una issue collegata è il segnale che
+la regola non è stata seguita.
 
 ---
 

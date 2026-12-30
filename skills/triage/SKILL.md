@@ -8,7 +8,7 @@ description: >
   a Davide. Trigger: /triage [repo] (tutto il Backlog) o /triage #N (singola). Usala quando
   arriva un'ondata di issue già scritte (es. create da Ascanio) e serve decidere quali sono
   davvero lavorabili senza fare una sessione interattiva per ognuna.
-version: 2.0.0
+version: 2.1.0
 ---
 
 # Skill: triage
@@ -16,7 +16,8 @@ version: 2.0.0
 **Trigger:** `/triage [repo]` (batch su tutto il Backlog) · `/triage #N` (singola)
 **Agente:** Claudio
 
-> Riferimento flusso: `FLUSSO.md` — punto 1 (tra `create-issue`/`ascanio` e `issue-validate`)
+> Riferimento flusso: `FLUSSO.md`, «Dalla card alla PR». Le **card** di MaestroWeb le
+> guarda il triage automatico (skill `ciclo-triage`): questa skill lavora le issue.
 
 ---
 
@@ -46,7 +47,8 @@ Output della skill:
 | Serve il **piano tecnico** come commento prima di implementare | `issue-validate` / la fase Piano di `dev-loop` |
 
 `triage` **non** fa il piano tecnico. Le issue che passano il gate restano in Backlog,
-marcate `ready`; il research/piano avviene in fase di implementazione (`dev-loop`).
+marcate `ready`; il research/piano avviene in fase di implementazione (`ciclo-epica` o
+`dev-loop`).
 
 ---
 
@@ -58,9 +60,11 @@ Una issue è **🟢 READY** solo se supera **tutti** e 5 i gate:
    `"da definire"`, `"o X o Y"`, `"da valutare in fase tecnica"` su un punto che
    cambia il comportamento (non un semplice edge case).
 2. **Scope singolo** — è UNA cosa, non un'epica travestita. ❌ se ha più aree (frontend
-   *e* backend *e* ricerca), una "Task checklist" lunga, o più feature indipendenti.
+   *e* backend *e* ricerca), una "Task checklist" lunga, più feature indipendenti, o più
+   di 6 AC fra `[UI]` e `[Codice]`.
 3. **Dipendenze risolte** — le issue linkate come prerequisito sono chiuse o non bloccanti.
-   ❌ se dipende da una issue aperta necessaria a partire.
+   ❌ se dipende da una issue necessaria a partire che non è ancora in `beta`. La
+   dipendenza sta nel corpo, in una riga `Dipende da: #N`.
 4. **Nessuna decisione a Davide** — nessuna scelta aperta di **prodotto / budget / business**
    che spetta a lui (es. "passare a un servizio a pagamento?", "esclusiva sì/no?").
 5. **Target identificabile** — i componenti/file da toccare sono nominati o inferibili dal
@@ -84,28 +88,16 @@ Priorità di classificazione se più gate falliscono: **SPLIT > BLOCKED > NEEDS-
 
 La DoR dice *quando si può iniziare*; la **DoD dice quando si può chiudere**. Ogni issue che
 il triage marca `ready` deve avere questo blocco negli AC (il triage lo **inietta** se manca —
-vedi Step 3). Il dev **non chiude** la issue finché non sono veri **entrambi** i tipi di test:
+vedi Step 3):
 
 ```markdown
 ## Definition of Done
-- [ ] AC funzionali soddisfatti
-- [ ] **Test automatici** scritti e verdi
-      - logica pura (`src/lib/*`, moduli isomorfi) → unit test vitest
-      - se l'area non ha ancora framework di test → il dev lo segnala esplicitamente, non salta in silenzio
-- [ ] **Test UI da web interface con Chrome** — obbligatorio via `claude-in-chrome` (MCP
-      `mcp__claude-in-chrome__*`): il dev apre l'app in Chrome (dev locale o test), esercita
-      il flusso reale della issue, cattura **screenshot** e legge la **console** per errori, e
-      **documenta l'esito** nel commento PR. Non basta che compili: va visto funzionare nel browser.
-- [ ] `npm run lint` + `tsc --noEmit` puliti (lint ≠ type-check: girare entrambi)
+- [ ] Ogni AC `[UI]` e `[Codice]` verificato sul diff reale da un agente distinto dal developer
+- [ ] Controlli prima del push verdi (`npm run prima-del-push` su MaestroWeb; altrove lint, tipi, test collegati)
+- [ ] Test nuovi solo dove servono: un AC non genera per forza un file di test
+- [ ] Gli AC `[UI]` visti funzionare nel browser, su beta
 - [ ] Curl test aggiornati se la issue tocca API/route (vedi `tests/curl-tests.sh`)
 ```
-
-**Regola non derogabile:** i due test — **automatici** *e* **web interface** — sono **entrambi
-obbligatori**. Una UISSUE non è "done" con i soli unit test, né con la sola verifica manuale.
-
-> La *verifica* effettiva che la DoD sia stata rispettata avviene a fine lavoro, nella fase
-> Verifica AC del loop `dev-loop`, prima che la PR sia considerata pronta. Il triage la
-> **stabilisce**; il loop la **controlla**.
 
 ---
 
@@ -178,8 +170,7 @@ Poi, **sotto la tabella**, il blocco decisioni raccolte:
 ### Step 3 — Azioni Kanban + label
 
 **🟢 READY** → **inietta la DoD** (se manca) → marca `ready`, resta in **Backlog** (non c'è
-colonna Todo nel flusso reale — il Kanban GitHub passa da Backlog a In Progress solo quando
-parte il loop, `FLUSSO.md` punto 2):
+colonna Todo: il Kanban GitHub passa da Backlog a In Progress solo quando parte il lavoro):
 
 ```bash
 # 1. Se il body non contiene già "## Definition of Done", appendilo agli AC
@@ -188,9 +179,7 @@ gh issue edit <N> --repo ecologicaleaving/<repo> --body "<body + blocco Definiti
 gh issue edit <N> --repo ecologicaleaving/<repo> --add-label ready
 ```
 
-⚠️ **Nessuna issue si marca `ready` senza il blocco Definition of Done** (con i due test:
-automatici + web interface). È la parte che rende il triage utile: il dev trova l'obbligo
-test già scritto, non lo deve ricordare.
+⚠️ **Nessuna issue si marca `ready` senza il blocco Definition of Done.**
 
 **🟠 NEEDS-SPLIT** → label `epic`, resta in Backlog, proponi le sub-issue a Davide
 (crearle con `create-issue`/`ascanio` **solo dopo suo ok** — non spacchettare in autonomia):
@@ -216,7 +205,7 @@ gh issue comment <N> --repo ecologicaleaving/<repo> --body "🔴 Blocked: dipend
 > ⚠️ **Gotcha item id (dal collaudo 2026-07-13):** il Project 80/20 (`PVT_kwHODSTPQM4BP1Xp`)
 > ha **>300 item**. Se in futuro serve spostare una card via `gh project item-edit` (qui il
 > triage non lo fa più — le ready restano in Backlog), recupera l'item id via GraphQL
-> (`issue.projectItems`, vedi `FLUSSO.md` punto 2), non enumerando la lista item: su un
+> (`issue.projectItems`), non enumerando la lista item: su un
 > board grande l'enumerazione può mancare l'item cercato e il move fallisce in silenzio.
 
 > ⚠️ **Gli ID qui sopra sono di `ecologicaleaving`.** Ogni org ha il suo board, e
@@ -229,7 +218,8 @@ gh issue comment <N> --repo ecologicaleaving/<repo> --body "🔴 Blocked: dipend
 > | `80-20Solutions` | TunedIn | `3` | `PVT_kwDODt_H1s4BhfqB` |
 >
 > Per un board non in tabella non cercare gli ID a mano: recuperali via GraphQL
-> (`issue.projectItems`, vedi `FLUSSO.md` punto 2). E un repo senza board non
+> (`issue.projectItems`). E un repo
+ senza board non
 > blocca il triage — segnalalo e prosegui.
 
 ---

@@ -11,7 +11,7 @@
 {task_list}
 
 ## ✅ Acceptance Criteria
-Ogni criterio deve essere verificabile autonomamente dal dev.
+Ogni criterio è verificabile e porta un tag (`[UI]`, `[Codice]`, `[Campo]`, `[Azione]`). Al massimo 6 fra `[Codice]` e `[UI]`: oltre, la issue si divide.
 
 {ac_list}
 
@@ -20,7 +20,8 @@ Ogni criterio deve essere verificabile autonomamente dal dev.
 **Ambiente:** {test_url}
 **Comando:** `{run_command}`
 
-Il dev deve scrivere ed eseguire i test prima di aprire la PR. Tutti i test devono essere verdi.
+Solo i test necessari: un AC non genera per forza un file di test.
+
 
 ### Test da implementare / verificare
 

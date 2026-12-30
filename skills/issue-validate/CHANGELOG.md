@@ -1,5 +1,9 @@
 # Changelog — issue-validate
 
+## v2.2.0 (2026-12-30)
+
+La bozza degli AC la scrive il planner (Opus 5.6), la critica resta a un secondo agente Opus. Aggiunti i tag `[Campo]` e `[Azione]`, il tetto di 6 AC e «solo i test necessari».
+
 ## v2.1.0 (2026-09-10)
 
 Il verificatore del loop Draft↔Critica dello Step 1a passa da Fable 5 a

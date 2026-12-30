@@ -1,5 +1,13 @@
 # Changelog
 
+## Skill allineate al flusso in una pagina (2026-12-30)
+
+Le skill seguono `FLUSSO.md` del 29/12/2026 e ci rimandano per titolo di sezione (i punti numerati non esistono più). Sono scritte con la regola nuova: valgono quando le righe di «Non ancora in vigore» saranno in produzione su MaestroWeb.
+
+- **Ritirate** (in `archive/skills/` e in `RETIRED.txt`): `approva` (la procedura di `/promuovi` è in `beta-release`), `ciclo-sviluppo`, `ciclo-auto-intero`, `loop-supervisionato` (una squadra sola: `ciclo-epica`, o `dev-loop` per una issue sola).
+- **Riscritte:** `beta-release` 3.0.0 (merge, migration, prova, `/promuovi` di tutta beta, rilascio urgente), `dev-loop` 3.0.0 (una issue sola, 2 tentativi, developer Sonnet 5.6).
+- **Ritoccate:** `ciclo-prova` 2.0.0 (la card torna in «Pronte», niente più «In Test»), `ciclo-epica` 1.1.0 (modelli 5.6, script delle migration, lucchetto solo per l'integrazione), `aggiorna-pc` 1.2.0 (verifica finale senza `ciclo:sviluppo`), `ascanio` 2.3.0, `claudio` 2.3.0, `commit` 2.2.0, `chiusura-sessione` 2.2.0, `issue-validate` 2.2.0, `triage` 2.1.0, `create-issue` 2.1.0, `miei-todo` 1.1.0 (prima versione numerata; lo script sposta solo in To Do e Archivio).
+
 ## chiusura-sessione 2.1.0 e claudio 2.2.0 (2026-12-09)
 
 Diario delle sessioni per progetto, decisione di Davide: repo privato `ecologicaleaving/diario`, un file per progetto (nome del repo in minuscolo). La `chiusura-sessione` scrive una voce per ogni progetto toccato (Fatto, Decisioni, Da dove ripartire, Attenzione), direttamente su `master`, senza issue né PR. L'avvio della sessione (skill `claudio`, FLUSSO.md, CLAUDE.md globale) fa `git pull` del diario e ne legge la prima voce. La retrospettiva resta in `RETROSPETTIVA.md` per il *come* lavoriamo.
