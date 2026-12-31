@@ -9,6 +9,18 @@ qui restano la data e il perché.
 
 ---
 
+## 2026-12-31 — Cinque squadre coordinate, fermate ordinate al 96% dei token
+
+**In produzione:** MaestroWeb nessuna promozione oggi; Maestro Lead 42, 43 e 44 online.
+**In beta, aspetta:** circa trenta PR di MaestroWeb (Davide, `/promuovi`).
+**Aperto:** maestroweb#4836 (E2E rosso sul budget di richieste), poi #4839 e #4845; ricalcolo kWh #4722 (token con scrittura e notte da scegliere).
+
+**Ha funzionato:** una domanda alla volta con opzioni; migration confrontate con la funzione viva prima di applicarle; alla fermata cinque squadre su cinque col lavoro salvato sui rami.
+**Non ha funzionato → regola nuova:** nessuna scritta oggi. Da valutare: consumo dei token dell'account da controllare prima di avere cinque squadre insieme.
+**Decisioni di Davide:** test ridotti sulle PR accesi; blocco «solo codice che comanda» gli inverter; via solo i test del codice morto.
+**Errori miei:** sul token Supabase ho dato prima un'indicazione sbagliata sui permessi, e quello salvato è di sola lettura: verificare i permessi richiesti prima di far creare un token.
+**Numeri:** epica #4637 25 parti su 32; tentativi dei loop non misurati.
+
 ## 2026-12-28 — Secondo esecutore E2E, chat AI in tutte le pagine, misura dei giri di CI
 
 **In produzione:** niente oggi.
