@@ -1,5 +1,9 @@
 # Changelog
 
+## ciclo-triage 2.7.0 (2026-12-31)
+
+Triage di due progetti (MaestroWeb #4713/#4714): card `S<n>` e, dal VPS, card `L<n>` di Maestro Lead. Le issue si scrivono solo con `triage:issue` (`gh issue create/comment/edit` tolti), label da elenco chiuso; su una issue collegata dal triage solo `segnala`, e nessuna sotto-issue. Giro locale: identificativi del giro in ogni chiamata, e niente `npm run` per i testi su più righe su Windows. Versione minima richiesta dal lavoratore: 2.7.0 (`TRIAGE_SKILL_VERSIONE_MINIMA`): la skill va sul VPS INSIEME al merge in `beta` di maestroweb#4770, a servizio fermo.
+
 ## chiusura-sessione 2.1.0 e claudio 2.2.0 (2026-12-09)
 
 Diario delle sessioni per progetto, decisione di Davide: repo privato `ecologicaleaving/diario`, un file per progetto (nome del repo in minuscolo). La `chiusura-sessione` scrive una voce per ogni progetto toccato (Fatto, Decisioni, Da dove ripartire, Attenzione), direttamente su `master`, senza issue né PR. L'avvio della sessione (skill `claudio`, FLUSSO.md, CLAUDE.md globale) fa `git pull` del diario e ne legge la prima voce. La retrospettiva resta in `RETROSPETTIVA.md` per il *come* lavoriamo.
