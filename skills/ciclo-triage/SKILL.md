@@ -183,13 +183,31 @@ saltati.
 | è chiara e fattibile | issue con AC e `ready` (punto 4), poi `triage:collega` | `triage:sposta -- --stage pronte` |
 | ha un dubbio che solo chi l'ha scritta può sciogliere | `triage:commenta` con le domande | `triage:sposta -- --stage todo --assigned-to <proponente>` |
 | è già coperta da una issue aperta, senza un'altra scheda | `triage:collega`, `triage:issue -- segnala`, `triage:commenta` con ciò che la card aggiunge | `triage:sposta -- --stage pronte` se la issue ha già `ready`, altrimenti `--stage todo --assigned-to davide` |
-| rientra in un'epica già aperta che hai trovato tu | `triage:commenta` che la nomina; **non** collegarla e non creare sotto-issue: decide una persona | `triage:sposta -- --stage todo --assigned-to davide` |
+| rientra in un'epica già aperta che hai trovato tu | `triage:commenta` con la domanda pronta (sotto); **non** collegarla e non creare sotto-issue: decide una persona | `triage:sposta -- --stage todo --assigned-to davide` |
 | ripete una card già aperta | `triage:commenta` «Confluisce nella scheda S…» (o L…) | `triage:sposta -- --stage obsolete` |
 | è già fatta altrove / non più valida | `triage:commenta` che dice dove e perché | `triage:sposta -- --stage obsolete` |
 | è già fatta e **in beta** | `triage:commenta` che dice dove (issue, PR, comportamento) | `triage:sposta -- --stage backlog --status done`; per Lead solo `--stage backlog` |
 | è sospesa dal proponente («teniamola in sospeso», «tra qualche mese») | `triage:commenta` che riporta le sue parole | `triage:sposta -- --stage parcheggiate` |
 | è un progetto grande o una scelta di priorità | `triage:commenta` che lo dice | `triage:sposta -- --stage parcheggiate`, `--motivo` lo spiega, Davide la vede nel log |
 | chiede una decisione di Davide (punto 5) | issue con l'analisi e label `needs-decision`, poi `triage:collega`, `triage:commenta` «aspetta Davide» | `triage:sposta -- --stage todo --assigned-to davide` |
+
+**Hai trovato tu un'epica adatta.** Il commento porta numero e titolo dell'epica e una
+domanda a cui basta un sì:
+
+> Aggiungo questa parte all'epica #N, <titolo>? Se sì: collega #N a questa scheda dal
+> pannello, poi rispondi «sì».
+
+Il collegamento lo fa **una persona**, dal pannello o con `triage:collega` fuori da un
+giro: mai tu, nemmeno dopo il sì. La risposta rimette la card in coda. Quando la
+riprendi, lancia `triage:issue -- segnala --issue <N>`:
+
+- **riesce:** l'epica è collegata. Crea la sotto-issue, agganciala (punto 4) e porta la
+  card in «Pronte»;
+- **dice che non è collegata:** non creare nulla. Commenta che manca solo il
+  collegamento e di rispondere di nuovo dopo averlo fatto (collegare da solo non rimette
+  la card in coda); la card resta nei To Do di Davide, chiudi `fatta`.
+
+Se la risposta è no, prosegui come per una card nuova.
 
 **Regola ferrea (#2471, Davide 29/09/2026): una card triagiata non resta MAI in
 «Idee».** Idee = card mai toccata. Domanda o decisione aperta (anche una issue
@@ -334,7 +352,7 @@ agganciata).
 
 - L'epica dev'essere collegata alla card **da una persona**, o creata dal triage per
   quella card. Sotto un'epica che hai solo collegato tu lo script rifiuta. Se ne trovi
-  una adatta, commento sulla card e decide una persona (punto 3).
+  una adatta, fai la domanda sulla card e decide una persona (punto 3).
 - La sotto-issue dev'essere creata nella presa corrente.
 - Exit 1 = **non riprovare**: niente `ready` sull'epica (la coda proporrebbe l'epica
   al posto delle parti), scrivi il motivo nel commento e porta la card a Davide
