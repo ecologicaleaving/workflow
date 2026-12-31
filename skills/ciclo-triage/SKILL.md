@@ -9,7 +9,7 @@ description: >
   «giro» (sessione locale con `/loop`) e «card singola» (lavoratore sul VPS,
   Claude Code headless). Trigger: «/loop ciclo-triage», «giro di triage»,
   «triage delle idee».
-version: 2.6.0
+version: 2.6.1
 ---
 
 # Skill: ciclo-triage
@@ -65,7 +65,7 @@ npm run -s idee:da-triagiare -- --prendi    # reclama UN elemento (stampa id, pr
 | «interruttore spento» (`ciclo_config.triage = false`) | fine del giro, `noop` |
 | coda vuota | fine del giro, `noop` |
 | «tetto giornaliero raggiunto» | fine del giro, `noop`, dillo nel resoconto |
-| un elemento preso | esporta `TRIAGE_TASK_ID`, `TRIAGE_QUEUE_ID`, `TRIAGE_PRESA` come stampati e vai al punto 1 |
+| un elemento preso | esporta `TRIAGE_TASK_ID`, `TRIAGE_QUEUE_ID`, `TRIAGE_PRESA` come stampati, più `TRIAGE_PROGETTO=maestroweb`, e vai al punto 1 |
 
 Dopo aver chiuso una card, ripeti `--prendi` finché ce ne sono (massimo 5 per
 giro). Un elemento preso e non chiuso **scade da solo dopo 20 minuti** e conta
