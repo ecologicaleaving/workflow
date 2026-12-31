@@ -195,17 +195,17 @@ saltati.
 domanda a cui basta un sì:
 
 > Aggiungo questa parte all'epica #N, <titolo>? Se sì: collega #N a questa scheda dal
-> pannello, poi rispondi «sì».
+> pannello (se risulta già collegata, scollegala e ricollegala), poi rispondi «sì».
 
 Il collegamento lo fa **una persona**, dal pannello o con `triage:collega` fuori da un
 giro: mai tu, nemmeno dopo il sì. La risposta rimette la card in coda. Quando la
-riprendi, lancia `triage:issue -- segnala --issue <N>`:
+riprendi, crea la sotto-issue col titolo che finisce in `(sub-issue di #N)`:
 
-- **riesce:** l'epica è collegata. Crea la sotto-issue, agganciala (punto 4) e porta la
-  card in «Pronte»;
-- **dice che non è collegata:** non creare nulla. Commenta che manca solo il
-  collegamento e di rispondere di nuovo dopo averlo fatto (collegare da solo non rimette
-  la card in coda); la card resta nei To Do di Davide, chiudi `fatta`.
+- **creata:** agganciala (punto 4) e porta la card in «Pronte»;
+- **rifiutata:** #N non è collegata da una persona. Non cambiare titolo e non cercare
+  altre strade: scrivi sulla card che manca il collegamento (scollegare e ricollegare, se
+  c'è già) e di rispondere di nuovo dopo averlo fatto, perché collegare da solo non
+  rimette la card in coda. La card resta nei To Do di Davide, chiudi `fatta`.
 
 Se la risposta è no, prosegui come per una card nuova.
 
@@ -351,8 +351,8 @@ il suo `triage:collega`, crei ogni sotto-issue e **subito dopo** la agganci:
 agganciata).
 
 - L'epica dev'essere collegata alla card **da una persona**, o creata dal triage per
-  quella card. Sotto un'epica che hai solo collegato tu lo script rifiuta. Se ne trovi
-  una adatta, fai la domanda sulla card e decide una persona (punto 3).
+  quella card. Altrimenti `triage:issue` rifiuta il titolo con `(sub-issue di #N)`,
+  in `crea` e in `modifica`, e `triage:aggancia` rifiuta l'aggancio. Se ne trovi una adatta, fai la domanda sulla card e decide una persona (punto 3).
 - La sotto-issue dev'essere creata nella presa corrente.
 - Exit 1 = **non riprovare**: niente `ready` sull'epica (la coda proporrebbe l'epica
   al posto delle parti), scrivi il motivo nel commento e porta la card a Davide
