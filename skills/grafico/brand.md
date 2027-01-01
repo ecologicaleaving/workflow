@@ -54,7 +54,7 @@ escono dalla quadricromia e vogliono una prova colore.
   colori di Maestro, senza altre tinte da scegliere.
 - **Lead:** principale `#0955EB` sul chiaro, `#83BAFF` sullo scuro.
 - **Proposte ai clienti:** portano il marchio dell'azienda che vende (per esempio Bic Green). Il marchio
-  Maestro non lo sostituisce.
+  Maestro non lo sostituisce. I colori sono uguali per tutte, blu di Lead; Bic Green tiene i suoi.
 - Capture e Field: valori non ancora raccolti. Leggerli dal loro codice, non dedurli.
 
 ## Caratteri
