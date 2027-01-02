@@ -9,6 +9,18 @@ qui restano la data e il perché.
 
 ---
 
+## 2027-01-02 — CiccioProva: Lead 56 pronta, allarmi Huawei, S539, e chiusura della squadra
+
+**In produzione:** niente da questa sessione oggi, tranne la migration 20270103020000 (applicata dall'Orchestratore).
+**In beta, aspetta:** S539 (Ascanio); maestroweb#4579 e #4620 (`/promuovi`, poi confronto col portale).
+**Aperto:** maestro-lead#190, PR #236 in bozza, versione 56: la sblocca l'ok di Davide.
+
+**Ha funzionato:** un rosso «occasionale» seguito fino alla causa era un difetto nostro (l'elenco delle aziende in arrivo richiudeva l'offerta aperta); verifiche affidate ad agenti nuovi.
+**Non ha funzionato → regola nuova:** nessuna regola nuova in FLUSSO.md.
+**Decisioni di Davide:** una squadra in meno sul PC di Ascanio.
+**Errori miei:** ho detto a Davide che la 55 aveva un difetto raggiungibile, leggendo solo il foglio e non chi può aprirlo: prima si segue il percorso fino al pulsante. Ho lanciato le prove browser di Lead con percorsi relativi e sei gruppi erano rossi per quello. Ho modificato i file serviti mentre una prova girava.
+**Numeri:** suite Lead 1526 su 1527 in locale, CI verde; S539: 6 punti ok, 4 a mano. Token non misurati. Non eseguiti: controllo delle card ferme e sonda del backend.
+
 ## 2027-01-02 — kreshDev: Lead 54, costi e margine, e chiusura della squadra
 
 **In produzione:** Lead 54 sul pilota (maestro-lead#186, PR #212): ogni azienda vede il margine coi propri costi.
