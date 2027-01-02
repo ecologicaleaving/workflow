@@ -9,6 +9,18 @@ qui restano la data e il perché.
 
 ---
 
+## 2027-01-02 — kreshDev: Lead 54, costi e margine, e chiusura della squadra
+
+**In produzione:** Lead 54 sul pilota (maestro-lead#186, PR #212): ogni azienda vede il margine coi propri costi.
+**In beta, aspetta:** niente di nuovo da questa sessione.
+**Aperto:** maestro-lead#205 e #194 (passate a CiccioDev, dopo la #203); maestroweb#4914, #4916, #4917 (le sblocca Ascanio con la S610).
+
+**Ha funzionato:** confronto col motore di prima su 5.958 offerte confermate inventate, tutte identiche; guardare le foto delle pagine, che ha fatto spostare una scritta che stringeva la legenda; passaggi di consegne scritti nelle issue.
+**Non ha funzionato → regola nuova:** nessuna regola nuova.
+**Decisioni di Davide:** le squadre lavorano sul PC di Ascanio; verifiche, controlli e test a Sonnet 5.6.
+**Errori miei:** un campo aggiunto a tutte le righe del calcolo ha rotto tre confronti col motore di prima: i campi nuovi si mettono solo dove servono. Un worktree mio (`lead186`) non era nel mio elenco: alla chiusura si rilegge `git worktree list`.
+**Numeri:** suite Node 1415 su 1415; tentativi e token non misurati. Non eseguiti in questa chiusura: controllo delle card ferme e sonda del backend.
+
 ## 2026-12-31 — Cinque squadre coordinate, fermate ordinate al 96% dei token
 
 **In produzione:** MaestroWeb nessuna promozione oggi; Maestro Lead 42, 43 e 44 online.
