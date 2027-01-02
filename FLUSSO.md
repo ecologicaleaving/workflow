@@ -13,7 +13,7 @@ Unica fonte del flusso di lavoro, per tutti i progetti 8020. Deciso da Davide il
 | **Claudio** | Orchestra: coordina gli agenti, integra, sposta le card. Non implementa |
 | **planner** | Opus 5.6: scrive le issue e il piano |
 | **developer** | Sonnet 5.6, in un worktree isolato: implementa |
-| **verificatore** | Opus 5.6: giudica ogni AC sul diff reale, non sul racconto del developer |
+| **verificatore** | Sonnet 5.6 (dal 2/1/2027): giudica ogni AC sul diff reale, non sul racconto del developer |
 
 Planner, developer e verificatore sono sempre tre agenti distinti. Planner e verificatore possono lanciare ricognitori di **sola lettura**: al massimo 3 ciascuno, un solo livello, mai suite di test. Il developer no.
 
@@ -91,7 +91,7 @@ Sette sezioni: **To Do · Idee · Pronte · In corso · Revisione · Fatte · Ar
 
 ## Cosa non cambia
 
-Verificatore distinto dal developer; «Migrations da zero»; prova dal vivo su `beta`; smoke dopo ogni deploy; `/promuovi` unico cancello verso `main`; merge sempre `--merge`; nessun fix senza issue (`Closes #N`); secret e VPS di Davide. Una sessione si apre con la skill `claudio` e si chiude con `chiusura-sessione`.
+Verificatore distinto dal developer; «Migrations da zero»; prova dal vivo su `beta`; smoke dopo ogni deploy; `/promuovi` unico cancello verso `main`; merge sempre `--merge`; nessun fix senza issue (`Closes #N`); secret e VPS di Davide. Una sessione si apre con la skill `claudio` e si chiude con `chiusura-sessione`. Quando più sessioni lavorano insieme, messaggi e stato seguono la skill `squadra`.
 
 ## Non ancora in vigore
 
